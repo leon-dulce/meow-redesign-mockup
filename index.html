@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>貓貓谷全站改版示意</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: 全站單一外殼（頂部導覽＋內容＋頁尾），各畫面用 hash 切換；每頁共用「頁首標題列＋內容格線」。手機導覽收進抽屜。 */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --line: #dfe3ea;
+  --fg: #1d2330;
+  --muted: #5f6878;
+  --accent: #e0832f;
+  --accent-strong: #a8560f;
+  --btn: #a8560f;
+  --btn-hover: #8f480c;
+  --badge-fg: #ffffff;
+  --accent-soft: #fbeedf;
+  --accent-fg: #ffffff;
+  --sky: #dfeef7;
+  --rare: #3b74d9; --epic: #8a4fd6; --unique: #b88508; --legend: #2f9e63;
+  --up: #2f9e63; --down: #d1453b; --warn: #b7791f;
+  --radius: 10px; --radius-sm: 6px;
+  --f-display: "Huninn", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --f-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14171d; --surface: #1c2028; --surface-2: #242a34; --line: #2f3642;
+  --fg: #e8ebf0; --muted: #9aa3b2; --accent: #f0994a; --accent-strong: #f5ad6a; --btn: #f0994a; --btn-hover: #f5ad6a; --badge-fg: #1b1206; --accent-soft: #3a2a1b; --accent-fg: #1b1206; --sky: #1d2a35;
+  --rare: #6c9cf0; --epic: #b083f0; --unique: #e2b63c; --legend: #4fc487; --up: #4fc487; --down: #f07067; --warn: #e2b63c;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #14171d; --surface: #1c2028; --surface-2: #242a34; --line: #2f3642;
+  --fg: #e8ebf0; --muted: #9aa3b2; --accent: #f0994a; --accent-strong: #f5ad6a; --btn: #f0994a; --btn-hover: #f5ad6a; --badge-fg: #1b1206; --accent-soft: #3a2a1b; --accent-fg: #1b1206; --sky: #1d2a35;
+  --rare: #6c9cf0; --epic: #b083f0; --unique: #e2b63c; --legend: #4fc487; --up: #4fc487; --down: #f07067; --warn: #e2b63c;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 80px; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.65; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { line-height: 1.3; text-wrap: balance; margin: 0; }
+h1, h2 { font-family: var(--f-display); font-weight: 400; }
+p { margin: 0; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 示意稿提示列 */
+.mock-flag { background: var(--fg); color: var(--bg); font-size: 13px; }
+.mock-flag .wrap { padding-block: 6px; display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.mock-flag select { background: var(--bg); color: var(--fg); border: 0; border-radius: 4px; padding: 2px 6px; font-size: 13px; }
+
+/* 頂部導覽 */
+header.top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; }
+header.top.nav-open { z-index: 48; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--surface); }
+.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 62px; }
+.logo { font-family: var(--f-display); font-size: 21px; display: flex; align-items: center; gap: 8px; white-space: nowrap; text-decoration: none; }
+.logo svg { width: 30px; height: 30px; }
+nav.main { display: flex; gap: 2px; flex: 1; min-width: 0; }
+nav.main > a, .nav-group > button { padding: 8px 11px; border-radius: 8px; color: var(--muted); text-decoration: none; white-space: nowrap; font-weight: 500; border: 0; background: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+nav.main > a:hover, .nav-group > button:hover { background: var(--surface-2); color: var(--fg); }
+nav.main a[aria-current="page"], .nav-group.current > button { color: var(--fg); background: var(--accent-soft); }
+.nav-group { position: relative; }
+.nav-group .menu { position: absolute; top: calc(100% + 6px); left: 0; min-width: 200px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 32px rgb(0 0 0 / .12); padding: 6px; display: none; z-index: 5; }
+.nav-group.open .menu { display: grid; }
+.menu a { padding: 8px 10px; border-radius: 6px; text-decoration: none; display: flex; gap: 10px; align-items: center; }
+.menu a:hover, .menu a[aria-current="page"] { background: var(--surface-2); }
+.menu a span { display: block; font-size: 12px; color: var(--muted); }
+.top-actions { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.icon-btn { border: 1px solid var(--line); background: none; border-radius: 8px; width: 38px; height: 38px; cursor: pointer; display: grid; place-items: center; flex: none; }
+.burger { display: none; }
+.me-chip { display: flex; align-items: center; gap: 8px; text-decoration: none; padding: 3px 10px 3px 3px; border: 1px solid var(--line); border-radius: 999px; font-weight: 500; }
+.me-chip svg { width: 30px; height: 30px; }
+
+/* 按鈕 */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--btn); border-color: var(--btn); color: var(--accent-fg); }
+.btn.primary:hover { background: var(--btn-hover); border-color: var(--btn-hover); }
+.btn.ghost { border-color: transparent; background: none; }
+.btn.sm { padding: 5px 11px; font-size: 14px; }
+.btn.lg { padding: 12px 22px; font-size: 16px; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.link { color: var(--accent-strong); text-decoration: none; font-weight: 500; }
+.link:hover { text-decoration: underline; }
+
+/* 共用區塊 */
+.page { padding-block: 28px 64px; display: flex; flex-direction: column; gap: 24px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.page-head h1 { font-size: clamp(26px, 4vw, 34px); }
+.page-head p { color: var(--muted); margin-top: 4px; }
+.crumb { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.panel-head h2 { font-size: 19px; }
+.panel-body { padding: 18px; }
+.sec-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.sec-title h2 { font-size: 22px; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.split { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; align-items: start; }
+.split-gm { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; }
+.split-r { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.sticky { position: sticky; top: calc(80px + env(safe-area-inset-top, 0px)); }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 14px; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--btn); border-color: var(--btn); color: var(--accent-fg); font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 0 7px; border-radius: 4px; line-height: 20px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.tag.accent { background: var(--accent-soft); color: var(--accent-strong); }
+.tag.ok { color: var(--up); background: color-mix(in srgb, var(--up) 14%, transparent); }
+.tag.bad { color: var(--down); background: color-mix(in srgb, var(--down) 14%, transparent); }
+.tag.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.tier { font-size: 12px; font-weight: 700; padding: 0 6px; border-radius: 4px; border: 1px solid currentColor; line-height: 18px; white-space: nowrap; }
+.t-rare { color: var(--rare); } .t-epic { color: var(--epic); } .t-unique { color: var(--unique); } .t-legend { color: var(--legend); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--up); display: inline-block; box-shadow: 0 0 0 3px color-mix(in srgb, var(--up) 25%, transparent); }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label, .f-label { font-size: 13px; font-weight: 700; color: var(--muted); }
+.input, select.input, textarea.input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); min-width: 0; }
+.input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.hint { font-size: 13px; color: var(--muted); }
+.hint.bad { color: var(--down); } .hint.ok { color: var(--up); }
+.search { position: relative; }
+.search svg { position: absolute; left: 11px; top: 50%; translate: 0 -50%; color: var(--muted); }
+.search .input { padding-left: 36px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+.check input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs button { border: 0; background: none; padding: 10px 14px; cursor: pointer; color: var(--muted); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th { text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .05em; color: var(--muted); padding: 10px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 12px 16px; vertical-align: middle; }
+tbody tr + tr td { border-top: 1px solid var(--line); }
+tbody tr.click { cursor: pointer; }
+tbody tr.click:hover td { background: var(--surface-2); }
+tbody tr.sel td { background: var(--accent-soft); }
+th.r, td.r { text-align: right; }
+.empty { padding: 40px 16px; text-align: center; color: var(--muted); }
+
+.list-row { display: flex; gap: 14px; align-items: center; padding: 14px 18px; text-decoration: none; }
+.list-row + .list-row { border-top: 1px solid var(--line); }
+button.list-row { width: 100%; border: 0; background: none; text-align: left; cursor: pointer; }
+.list-row:hover { background: var(--surface-2); }
+.list-row .grow { flex: 1; min-width: 0; }
+.list-row .title { font-weight: 700; }
+.date { font-size: 13px; color: var(--muted); white-space: nowrap; font-family: var(--f-num); }
+
+.ico { width: 40px; height: 40px; flex: none; border-radius: 8px; background: var(--surface-2); display: grid; place-items: center; border: 1px solid var(--line); position: relative; }
+.ico svg { width: 22px; height: 22px; }
+.ico .star { position: absolute; right: -4px; bottom: -4px; font-size: 10px; font-family: var(--f-num); background: var(--fg); color: var(--bg); border-radius: 4px; padding: 0 4px; line-height: 16px; }
+.item { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.iname { font-weight: 700; line-height: 1.3; }
+.imeta { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.price { font-family: var(--f-num); font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+.trend { font-size: 12px; font-family: var(--f-num); }
+.trend.up { color: var(--up); } .trend.down { color: var(--down); }
+
+.avatar { display: block; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 8px; z-index: 60; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: calc(100% - 32px); }
+.toast.show { opacity: 1; }
+
+/* 抽屜 */
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100%); background: var(--surface); border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgb(0 0 0 / .14); z-index: 50; transform: translateX(100%); transition: transform .22s ease; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); visibility: hidden; }
+.drawer.open { transform: none; visibility: visible; }
+.d-head { display: flex; gap: 12px; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.d-head h2 { font-family: var(--f-body); font-weight: 700; font-size: 18px; }
+.close { margin-left: auto; border: 0; background: var(--surface-2); width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 18px; flex: none; }
+.d-body { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+.scrim { position: fixed; inset: 0; background: rgb(0 0 0 / .32); z-index: 45; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.kv { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 14px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; text-align: right; font-family: var(--f-num); }
+.box { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; }
+.spark { width: 100%; height: 90px; display: block; }
+
+/* 首頁 */
+.hero { background: linear-gradient(180deg, var(--sky), var(--bg)); border-bottom: 1px solid var(--line); overflow: hidden; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 32px; align-items: center; padding-block: 48px 40px; }
+.hero h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.15; }
+.hero p.lead { font-size: 18px; color: var(--muted); margin-top: 14px; max-width: 34em; }
+.hero .row { margin-top: 24px; }
+.status-pill { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 10px; font-size: 13px; font-weight: 500; margin-bottom: 16px; }
+.hero-art { width: 100%; max-width: 460px; justify-self: center; }
+.stats-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stats-strip > div { padding: 16px 18px; }
+.stats-strip > div + div { border-left: 1px solid var(--line); }
+.stat b { display: block; font-family: var(--f-num); font-size: 22px; font-variant-numeric: tabular-nums; font-weight: 500; }
+.stat span { font-size: 13px; color: var(--muted); }
+.quick { display: flex; gap: 12px; align-items: center; padding: 16px; text-decoration: none; }
+.quick:hover { background: var(--surface-2); }
+.quick .qi { width: 42px; height: 42px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-strong); display: grid; place-items: center; flex: none; }
+.quick b { display: block; }
+.quick span { font-size: 13px; color: var(--muted); }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
+.steps li { counter-increment: s; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.steps li::before { content: counter(s); font-family: var(--f-num); width: 28px; height: 28px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-size: 14px; }
+.feature { padding: 22px; display: flex; flex-direction: column; gap: 10px; background: var(--accent-soft); border-color: transparent; }
+.feature h3 { font-family: var(--f-display); font-weight: 400; font-size: 24px; }
+
+/* 搭配／大賽／萌獸卡片 */
+.look { display: flex; flex-direction: column; overflow: hidden; }
+.look .stage { background: var(--sky); display: grid; place-items: center; aspect-ratio: 4 / 3; max-width: 100%; }
+.look .stage svg { width: 60%; height: auto; }
+.look .meta { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.look .meta .row { justify-content: space-between; }
+.like { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 2px 10px; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; font-size: 13px; font-family: var(--f-num); }
+.like[aria-pressed="true"] { color: var(--down); border-color: currentColor; }
+.like svg { width: 14px; height: 14px; }
+.like[aria-pressed="true"] svg { fill: currentColor; }
+
+/* 排行榜 */
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; }
+.podium .p { text-align: center; padding: 18px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.podium .p svg.avatar { width: 64px; height: 64px; }
+.podium .p.first { padding-block: 26px; border-color: var(--accent); }
+.podium .rk { font-family: var(--f-num); font-size: 13px; color: var(--muted); }
+.rank-no { font-family: var(--f-num); width: 2.5em; color: var(--muted); }
+
+/* 代碼 */
+.code-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.code-card.expired { opacity: .6; }
+.code-str { font-family: var(--f-num); font-size: 18px; letter-spacing: .06em; background: var(--surface-2); border: 1px dashed var(--line); border-radius: 6px; padding: 6px 10px; overflow-wrap: anywhere; }
+
+/* 文章 */
+.article { max-width: 70ch; display: flex; flex-direction: column; gap: 14px; line-height: 1.85; font-size: 16px; }
+.article h2 { font-size: 26px; }
+.article h3 { font-size: 18px; margin-top: 8px; }
+.article ul, .article ol { margin: 0; padding-left: 1.3em; }
+
+/* 抽獎 */
+.prize { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.prize + .prize { border-top: 1px solid var(--line); }
+.prize .grow { flex: 1; min-width: 0; }
+.bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 4px; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.draw-result { text-align: center; padding: 24px; border: 2px dashed var(--line); border-radius: var(--radius); min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.draw-result.win { border-color: var(--accent); background: var(--accent-soft); }
+
+/* 登入／註冊 */
+.auth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 940px; margin: 0 auto; width: 100%; overflow: hidden; }
+.auth .side { background: var(--sky); padding: 32px; display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+.auth .side h2 { font-size: 28px; }
+.auth .side ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.auth .side li { display: flex; gap: 10px; align-items: flex-start; }
+.auth .side li svg { color: var(--accent-strong); margin-top: 3px; }
+.auth form { padding: 32px; display: flex; flex-direction: column; gap: 16px; }
+.auth form h1 { font-size: 28px; }
+.meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.meter i { height: 4px; border-radius: 2px; background: var(--surface-2); }
+.meter i.on { background: var(--accent); }
+.or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* 會員中心 */
+.side-nav { padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.side-nav button { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border: 0; background: none; border-radius: 8px; cursor: pointer; text-align: left; color: var(--muted); font-weight: 500; width: 100%; }
+.side-nav button:hover { background: var(--surface-2); color: var(--fg); }
+.side-nav button[aria-current="true"] { background: var(--accent-soft); color: var(--fg); }
+.side-nav .badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--down); color: var(--badge-fg); font-size: 12px; font-weight: 700; display: grid; place-items: center; font-family: var(--f-num); }
+.char { display: flex; gap: 14px; align-items: center; padding: 14px 16px; }
+.char svg.avatar { width: 56px; height: 56px; }
+.exp { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 4px; }
+.exp i { display: block; height: 100%; background: var(--legend); }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.week div { text-align: center; padding: 8px 0; border-radius: 8px; background: var(--surface-2); font-size: 13px; }
+.week div.done { background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; }
+.week div.today { outline: 2px solid var(--accent); }
+.ticket-msg { padding: 12px 14px; border-radius: 10px; background: var(--surface-2); max-width: 85%; }
+.ticket-msg.me { background: var(--accent-soft); align-self: flex-end; }
+
+footer.site { border-top: 1px solid var(--line); background: var(--surface); }
+footer.site .wrap { padding-block: 28px; display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; font-size: 14px; color: var(--muted); }
+footer.site nav { display: flex; gap: 16px; flex-wrap: wrap; }
+footer.site a { text-decoration: none; }
+footer.site a:hover { color: var(--fg); }
+
+@media (max-width: 1080px) {
+  nav.main { display: none; }
+  .burger { display: grid; }
+  nav.main.mobile-open { display: flex; position: fixed; inset: 0 0 0 auto; width: min(320px, 88%); background: var(--surface); flex-direction: column; padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 16px 16px; z-index: 55; overflow-y: auto; border-left: 1px solid var(--line); gap: 2px; }
+  nav.main.mobile-open > a, nav.main.mobile-open .nav-group > button { width: 100%; justify-content: flex-start; padding: 10px 12px; }
+  nav.main.mobile-open .nav-group .menu { position: static; display: grid; box-shadow: none; border: 0; padding: 0 0 0 12px; }
+  .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .split, .split-r, .split-gm, .g3, .hero .wrap, .auth { grid-template-columns: minmax(0, 1fr); }
+  .sticky { position: static; }
+  .hero-art { max-width: 300px; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats-strip > div:nth-child(3) { border-left: 0; }
+  .stats-strip > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .auth .side { padding: 24px; }
+  .auth form { padding: 24px; }
+  .me-chip span { display: none; }
+  .me-chip { padding: 3px; }
+}
+@media (max-width: 560px) {
+  .g2, .g4 { grid-template-columns: minmax(0, 1fr); }
+  .podium { gap: 8px; }
+  .podium .p svg.avatar { width: 48px; height: 48px; }
+  .top-actions .btn.hide-sm { display: none; }
+  table.cards thead { display: none; }
+  table.cards, table.cards tbody, table.cards tr, table.cards td { display: block; }
+  table.cards tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 16px; }
+  table.cards tbody tr + tr { border-top: 1px solid var(--line); }
+  table.cards td { padding: 0; border: 0 !important; }
+  table.cards td.wide { grid-column: 1 / -1; }
+  table.cards td.hide-sm { display: none; }
+  table.cards td.r { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .drawer, .scrim, .toast { transition: none; } }
+</style>
+
+<div class="mock-flag"><div class="wrap">
+  <span>改版示意稿，非官方網站。所有人名、道具、數字都是假資料。</span>
+  <label>跳到畫面 <select id="screenPick" aria-label="選擇示意畫面"></select></label>
+</div></div>
+
+<header class="top"><div class="wrap">
+  <a class="logo" href="#home" aria-label="貓貓谷首頁"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 28V8l7 5.5h8L27 8v20z" fill="var(--accent)"/><circle cx="12" cy="20" r="1.7" fill="var(--surface)"/><circle cx="20" cy="20" r="1.7" fill="var(--surface)"/><path d="M14.5 23.5q1.5 1.2 3 0" stroke="var(--surface)" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>貓貓谷</a>
+  <nav class="main" id="mainNav" aria-label="主選單"></nav>
+  <div class="top-actions" id="topActions"></div>
+  <button class="icon-btn" id="themeBtn" aria-label="切換深淺色"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <button class="icon-btn burger" id="burger" aria-label="開啟選單" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--fg)">貓貓谷</b> · 示意稿 · 遊戲內容與帳號問題請到 Discord 客服</div>
+  <nav aria-label="頁尾"><a href="#news">公告</a><a href="#guides">攻略</a><a href="#download">下載</a><a href="#home">隱私權政策</a><a href="#home">使用條款</a></nav>
+</div></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="dTitle">
+  <div class="d-head"><div id="dIcon"></div><div style="min-width:0"><h2 id="dTitle"></h2><div class="imeta" id="dMeta"></div></div><button class="close" id="dClose" aria-label="關閉">×</button></div>
+  <div class="d-body" id="dBody"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- 小工具 ---------- */
+const $ = id => document.getElementById(id);
+const I = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  store: '<path d="M4 9h16l-1.5-5h-13zM5 9v11h14V9M9 20v-6h6v6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+  ticket: '<path d="M4 8a2 2 0 0 0 0 4v4h16v-4a2 2 0 0 1 0-4V4H4zM10 4v12"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/>',
+  shirt: '<path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5 5 0 0 1 3.5 6"/>',
+  gift: '<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>',
+  paw: '<circle cx="7" cy="9" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/><path d="M7 17c0-3 2.5-5 5-5s5 2 5 5c0 2-2 3-5 3s-5-1-5-3z"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  home: '<path d="m3 11 9-7 9 7v9h-6v-6H9v6H3z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  swap: '<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
+  shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  logout: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  discord: '<path d="M7 7c3-1.5 7-1.5 10 0l2 9c-2 2-4 2.5-5 2.5l-1-2M7 7l-2 9c2 2 4 2.5 5 2.5l1-2"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+const ic = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const fmtN = n => n.toLocaleString('zh-TW');
+function money(v) {
+  if (v >= 1e8) return (v / 1e8).toFixed(v >= 1e9 ? 1 : 2).replace(/\.?0+$/, '') + ' 億';
+  if (v >= 1e4) return (v / 1e4).toFixed(v >= 1e6 ? 0 : 1).replace(/\.0$/, '') + ' 萬';
+  return fmtN(v);
+}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); toast('已複製 ' + text); }
+  catch { toast('無法自動複製，請手動選取：' + text); }
+}
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function own(obj, k) { return Object.prototype.hasOwnProperty.call(obj, k); }
+
+/* 貓臉頭像：用 seed 決定毛色與表情，全站角色、作者、萌獸共用 */
+const FUR = ['#e0832f', '#6b7280', '#f2c48d', '#3b3f46', '#c9a27c', '#e8e2d6', '#9c6b43', '#d9a441'];
+function avatar(seed, opts = {}) {
+  const s = [...String(seed)].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const fur = FUR[s % FUR.length], dark = ['#3b3f46', '#6b7280', '#9c6b43'].includes(fur);
+  const eye = dark ? '#f8f3e8' : '#2a2a2a';
+  const hat = opts.hat ? `<path d="M18 22 32 6l14 16z" fill="${opts.hat}"/><circle cx="32" cy="6" r="3" fill="#fff"/>` : '';
+  const stripe = s % 3 === 0 ? `<path d="M28 20h8M27 25h10" stroke="${dark ? '#00000033' : '#00000022'}" stroke-width="2.5" stroke-linecap="round"/>` : '';
+  return `<svg class="avatar" viewBox="0 0 64 64" aria-hidden="true" width="${opts.size || 40}" height="${opts.size || 40}">
+    <path d="M10 26 12 8l12 10M54 26 52 8 40 18" fill="${fur}"/><path d="M14 22 15 13l6 5M50 22l-1-9-6 5" fill="#f4b3a8" opacity=".7"/>
+    <ellipse cx="32" cy="36" rx="23" ry="21" fill="${fur}"/>${stripe}
+    <ellipse cx="23.5" cy="35" rx="2.6" ry="${s % 2 ? 3.4 : 1.4}" fill="${eye}"/><ellipse cx="40.5" cy="35" rx="2.6" ry="${s % 2 ? 3.4 : 1.4}" fill="${eye}"/>
+    <path d="M30 41h4l-2 2z" fill="#e58f8f"/><path d="M28 45q4 3 8 0" stroke="${eye}" stroke-width="1.6" fill="none" stroke-linecap="round"/>${hat}</svg>`;
+}
+const JOBS = ['戰士', '法師', '弓箭手', '盜賊', '拳師', '星詠者'];
+
+/* ---------- 假資料 ---------- */
+const NEWS = [
+  { id: 1, type: '更新', title: 'V282.4 更新：新職業「星詠者」開放建立', date: '2026-12-10', pin: true },
+  { id: 2, type: '活動', title: '冬日溫泉祭：12/12–12/31 經驗加倍、溫泉限定時裝', date: '2026-12-09' },
+  { id: 3, type: '維護', title: '12/14（日）06:00–08:00 例行維護', date: '2026-12-08' },
+  { id: 4, type: '公告', title: '拍賣場網頁版新增能力篩選', date: '2026-12-05' },
+  { id: 5, type: '活動', title: '第 12 屆角色搭配大賽「冬日溫泉」開始投稿', date: '2026-12-03' },
+  { id: 6, type: '更新', title: 'BOSS「霜翼女王」平衡調整說明', date: '2026-11-28' },
+  { id: 7, type: '公告', title: '防詐提醒：官方不會私訊索取密碼', date: '2026-11-20' },
+  { id: 8, type: '維護', title: '11/23 臨時維護補償已發放', date: '2026-11-23' }
+];
+const LOOKS = [
+  { n: '溫泉浴衣・柚', by: '小橘喵', likes: 1284, style: '和風', hat: '#d9534f' },
+  { n: '雪夜騎士', by: '銀狐', likes: 962, style: '帥氣', hat: '#3b74d9' },
+  { n: '奶茶學院', by: '布丁', likes: 845, style: '可愛', hat: '#c9a27c' },
+  { n: '星空魔導', by: '夜行貓', likes: 790, style: '奇幻', hat: '#8a4fd6' },
+  { n: '森林旅人', by: '阿蘇', likes: 655, style: '自然', hat: '#2f9e63' },
+  { n: '紅白聖誕', by: '麻糬', likes: 610, style: '節慶', hat: '#d9534f' },
+  { n: '黑金特務', by: '影子', likes: 588, style: '帥氣', hat: '#3b3f46' },
+  { n: '櫻花茶會', by: '小桃', likes: 540, style: '和風', hat: '#f2a0b5' }
+];
+const ITEMS = [
+  { n: '黑曜長劍', c: '武器', lv: 140, star: 17, tier: 'unique', qty: 1, unit: 1850000000, mins: 42, trend: -4, st: { 攻擊力: '+182', 力量: '+48', 敏捷: '+40' }, pot: ['攻擊力 +12%', '攻擊力 +9%', 'BOSS 傷害 +30%'], src: '霜翼女王（困難）掉落' },
+  { n: '貓爪拳套', c: '防具', lv: 150, star: 15, tier: 'epic', qty: 1, unit: 420000000, mins: 310, trend: 6, st: { 攻擊力: '+22', 力量: '+15' }, pot: ['攻擊力 +6%', '力量 +9%'], src: '貓谷商店兌換' },
+  { n: '星光耳環', c: '飾品', lv: 130, star: 12, tier: 'unique', qty: 1, unit: 960000000, mins: 25, trend: 2, st: { 全屬性: '+12', 攻擊力: '+5' }, pot: ['全屬性 +9%', '全屬性 +6%', '力量 +9%'], src: '每週任務獎勵箱' },
+  { n: '咕咕鐘護符', c: '飾品', lv: 120, star: 10, tier: 'rare', qty: 1, unit: 38000000, mins: 1180, trend: 0, st: { 全屬性: '+8' }, pot: ['敏捷 +4%'], src: '鐘塔怪物掉落' },
+  { n: '強化卷軸・攻擊 70%', c: '卷軸', qty: 24, unit: 1200000, mins: 95, trend: -8, src: '全怪物低機率掉落' },
+  { n: '潛能方塊（紅）', c: '消耗', qty: 150, unit: 3450000, mins: 18, trend: 3, src: '商城、活動' },
+  { n: '高級回復藥水', c: '消耗', qty: 2000, unit: 1800, mins: 640, trend: 0, src: '雜貨商人' },
+  { n: '霜雪法杖', c: '武器', lv: 150, star: 18, tier: 'legend', qty: 1, unit: 6200000000, mins: 210, trend: 11, st: { 魔法攻擊: '+245', 智力: '+60', 幸運: '+50' }, pot: ['魔法攻擊 +13%', '魔法攻擊 +10%', '無視防禦 +40%'], src: '霜翼女王（困難）掉落' },
+  { n: '旅人披風', c: '防具', lv: 100, star: 8, tier: 'rare', qty: 1, unit: 12500000, mins: 52, trend: -2, st: { 全屬性: '+6', 防禦: '+80' }, pot: ['力量 +6%'], src: '新手任務線' },
+  { n: '寵物飼料', c: '其他', qty: 500, unit: 9000, mins: 1420, trend: 0, src: '雜貨商人' },
+  { n: '星力保護券', c: '其他', qty: 3, unit: 210000000, mins: 33, trend: 15, src: '活動商店' },
+  { n: '鏡湖腰帶', c: '防具', lv: 140, star: 15, tier: 'epic', qty: 1, unit: 270000000, mins: 880, trend: -5, st: { 力量: '+30', 攻擊力: '+3' }, pot: ['力量 +9%', '力量 +6%'], src: '鏡湖副本' }
+].map((d, i) => ({ ...d, id: i, total: d.unit * d.qty, listed: 2000 - i * 37 }));
+const ITEM_ICON = {
+  武器: '<path d="M5 19 17 7l2-4-4 2L3 17zM4 15l5 5"/>', 防具: I.shield,
+  飾品: '<circle cx="12" cy="14" r="6"/><path d="m9 3 3 5 3-5"/>',
+  卷軸: '<path d="M7 4h11v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2h12M7 4a2 2 0 0 0-2 2v10"/>',
+  消耗: '<path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
+  其他: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'
+};
+const TIER = { rare: ['稀有', 1], epic: ['罕見', 2], unique: ['傳說', 3], legend: ['傳奇', 4] };
+const GUILDS = [
+  { n: '貓抓板研究所', lv: 28, mem: 198, max: 200, lead: '小橘喵', rec: false, rank: 1, desc: '打王、聊天、互相抓背。每週三 21:00 公會王。' },
+  { n: '深夜罐罐團', lv: 25, mem: 176, max: 200, lead: '夜行貓', rec: true, rank: 2, desc: '夜貓子集合，23 點後最熱鬧。歡迎 Lv.200 以上。' },
+  { n: '肉球聯盟', lv: 24, mem: 154, max: 180, lead: '阿蘇', rec: true, rank: 3, desc: '新手友善，有人帶練功與解每週任務。' },
+  { n: '紙箱之家', lv: 21, mem: 120, max: 150, lead: '麻糬', rec: true, rank: 4, desc: '休閒公會，不強制上線。' },
+  { n: '貓薄荷農場', lv: 19, mem: 98, max: 120, lead: '布丁', rec: false, rank: 5, desc: '以生活技能與搭配為主。' },
+  { n: '銀爪騎士團', lv: 18, mem: 87, max: 120, lead: '銀狐', rec: true, rank: 6, desc: 'BOSS 進度型，需參加每週固定團。' }
+];
+const PLAYERS = ['小橘喵', '夜行貓', '銀狐', '布丁', '阿蘇', '麻糬', '影子', '小桃', '雪球', '黑糖', '芝麻', '湯圓', '豆花', '可可', '奶昔'].map((n, i) => ({
+  n, job: JOBS[(i * 7) % JOBS.length], lv: 285 - i * 3 - (i > 5 ? 2 : 0), guild: GUILDS[i % GUILDS.length].n, fame: 9800 - i * 431, boss: 42 - i * 2, delta: [0, 1, -1, 2, 0, -2, 3, 0, 1, -1, 0, 4, -3, 0, 1][i]
+}));
+const CODES = [
+  { code: 'MEOW-WINTER-2026', reward: '溫泉祭禮包（經驗加倍券 ×3、時裝箱 ×1）', exp: '2026-12-31', ok: true },
+  { code: 'STARSINGER', reward: '星詠者開職禮：潛能方塊 ×10', exp: '2027-01-15', ok: true },
+  { code: 'DISCORD30K', reward: 'Discord 3 萬人紀念：寵物飼料 ×100', exp: '2026-12-20', ok: true },
+  { code: 'NEWBIE-PAW', reward: '新手禮：旅人披風、回復藥水 ×200', exp: '長期有效', ok: true },
+  { code: 'HALLOWEEN26', reward: '萬聖節南瓜帽', exp: '2026-11-07', ok: false },
+  { code: 'AUTUMN-MOON', reward: '中秋月兔耳朵', exp: '2026-10-10', ok: false }
+];
+const GUIDE_CATS = ['安裝教學', '初踏貓谷', '貓貓谷特殊系統', '每週必解', 'BOSS 攻略', '實用工具'];
+const GUIDES = [
+  { t: '從下載到登入：五分鐘裝好遊戲', cat: '安裝教學', min: 5, by: '客服小喵', up: '2026-12-01', hot: true },
+  { t: '解壓縮失敗、被防毒擋住怎麼辦', cat: '安裝教學', min: 4, by: '客服小喵', up: '2026-11-18' },
+  { t: '新手第一週：等級 1 到 200 的路線', cat: '初踏貓谷', min: 12, by: '阿蘇', up: '2026-12-06', hot: true },
+  { t: '新手該選哪個職業？六職業比較', cat: '初踏貓谷', min: 8, by: '布丁', up: '2026-12-10' },
+  { t: '貓谷獨有的「肉球能力」系統完整解說', cat: '貓貓谷特殊系統', min: 10, by: '銀狐', up: '2026-11-30' },
+  { t: '每週任務清單與最省時順序', cat: '每週必解', min: 6, by: '麻糬', up: '2026-12-08', hot: true },
+  { t: '霜翼女王（困難）機制與站位', cat: 'BOSS 攻略', min: 15, by: '夜行貓', up: '2026-12-09' },
+  { t: '鏡湖副本三王一次看懂', cat: 'BOSS 攻略', min: 9, by: '影子', up: '2026-11-25' },
+  { t: '星力強化期望值計算機', cat: '實用工具', min: 2, by: '黑糖', up: '2026-12-02' }
+];
+const FAMS = [
+  { n: '雪團子', r: 'legend', skill: '冰凍敵人 2 秒', hp: 'BOSS 傷害 +8%' },
+  { n: '燈籠喵', r: 'unique', skill: '照亮暗處、掉寶 +5%', hp: '掉寶率 +5%' },
+  { n: '苔蘚精靈', r: 'epic', skill: '每 10 秒回復 3% HP', hp: 'HP +6%' },
+  { n: '鐘塔小鳥', r: 'rare', skill: '移動速度 +10', hp: '移速 +10' },
+  { n: '銀鈴狐', r: 'unique', skill: '攻擊時 10% 機率連擊', hp: '攻擊力 +4%' },
+  { n: '泡泡魚', r: 'rare', skill: '水中呼吸', hp: '防禦 +5%' },
+  { n: '火焰蜥', r: 'epic', skill: '火屬性傷害 +12%', hp: '火屬性 +12%' },
+  { n: '星屑兔', r: 'legend', skill: '暴擊傷害 +10%', hp: '暴擊傷害 +10%' },
+  { n: '蘑菇寶寶', r: 'rare', skill: '撿取範圍擴大', hp: '經驗 +3%' },
+  { n: '霧影貓頭鷹', r: 'epic', skill: '無視防禦 +6%', hp: '無視防禦 +6%' }
+];
+const PRIZES = [
+  { n: '溫泉祭限定坐騎「木桶浴」', p: 0.5, tier: 'legend' },
+  { n: '星力保護券', p: 2, tier: 'unique' },
+  { n: '潛能方塊（紅）×5', p: 8, tier: 'epic' },
+  { n: '經驗加倍券（1 小時）', p: 19.5, tier: 'rare' },
+  { n: '寵物飼料 ×50', p: 30 },
+  { n: '回復藥水 ×100', p: 40 }
+];
+const ENTRIES = LOOKS.slice(0, 6).map((l, i) => ({ ...l, n: ['泡湯日和', '雪見燈籠', '暖桌午睡', '柚子浴', '冬夜散步', '溫泉蛋'][i], votes: [412, 388, 356, 301, 287, 254][i] }));
+const ME = { name: '小橘喵', job: '戰士', lv: 285, guild: '貓抓板研究所', points: 12800, mp: 3, chars: [
+  { n: '小橘喵', job: '戰士', lv: 285, exp: 62, map: '霜翼神殿' },
+  { n: '橘子汽水', job: '法師', lv: 231, exp: 18, map: '鏡湖' },
+  { n: '小橘倉庫', job: '盜賊', lv: 45, exp: 77, map: '貓谷村' }
+], trades: [
+  { id: 'T-58213', item: '星光耳環', kind: '賣出', price: 960000000, to: '雪球', time: '12/10 22:14', st: '完成' },
+  { id: 'T-58190', item: '潛能方塊（紅）×20', kind: '買入', price: 69000000, to: '黑糖', time: '12/10 19:02', st: '完成' },
+  { id: 'T-58102', item: '貓爪拳套', kind: '上架中', price: 420000000, to: '—', time: '12/09 23:40', st: '上架中' },
+  { id: 'T-57988', item: '旅人披風', kind: '賣出', price: 12500000, to: '豆花', time: '12/08 12:31', st: '完成' },
+  { id: 'T-57950', item: '強化卷軸・攻擊 70% ×10', kind: '上架中', price: 12000000, to: '—', time: '12/08 09:15', st: '即將到期' },
+  { id: 'T-57801', item: '咕咕鐘護符', kind: '賣出', price: 38000000, to: '—', time: '12/06 20:10', st: '流標退回' }
+], tickets: [
+  { id: 'Q-2291', t: '交易後道具沒有出現在背包', st: '處理中', up: '12/10 23:02', msgs: [['me', '12/10 22:30 跟雪球交易星光耳環，金幣有收到，但對方說耳環沒到。'], ['gm', '已收到，正在查詢交易紀錄 T-58213，請先不要重複交易。'], ['me', '好的，謝謝！']] },
+  { id: 'Q-2240', t: '活動禮包領不到', st: '已解決', up: '12/05 14:20', msgs: [['me', '輸入 STARSINGER 顯示已使用。'], ['gm', '每個帳號限領一次，系統顯示 12/04 已由「橘子汽水」領取。']] }
+] };
+
+/* ---------- 導覽 ---------- */
+const NAV = [
+  { id: 'home', t: '首頁' },
+  { id: 'news', t: '遊戲資訊' },
+  { id: 'download', t: '遊戲下載' },
+  { group: '社群', items: [
+    { id: 'salon', t: '貓谷搭配', d: '看大家的穿搭、按讚' },
+    { id: 'contest', t: '角色搭配大賽', d: '投稿與投票' },
+    { id: 'guild', t: '公會', d: '找公會、看招募' },
+    { id: 'lottery', t: '抽獎活動', d: '本期獎池與中獎名單' }
+  ] },
+  { id: 'auction', t: '拍賣場' },
+  { id: 'rank', t: '排行榜' },
+  { group: '攻略與工具', items: [
+    { id: 'guides', t: '攻略大全', d: '新手、BOSS、系統說明' },
+    { id: 'wiki', t: '道具百科', d: '能力、取得方式、行情' },
+    { id: 'familiars', t: '萌獸圖鑑', d: '技能與稀有度' },
+    { id: 'codes', t: '代碼查詢', d: '可兌換的序號' }
+  ] }
+];
+const SCREENS = { home: '首頁', news: '遊戲資訊', download: '遊戲下載', salon: '貓谷搭配', contest: '角色搭配大賽', guild: '公會', lottery: '抽獎活動', auction: '拍賣場', rank: '排行榜', guides: '攻略大全', wiki: '道具百科', familiars: '萌獸圖鑑', codes: '代碼查詢', login: '會員登入', register: '註冊帳號', member: '會員中心（含交易區）' };
+const S = { loggedIn: false };
+
+function renderNav(route) {
+  $('mainNav').innerHTML = NAV.map((n, gi) => {
+    if (!n.group) return `<a href="#${n.id}" ${n.id === route ? 'aria-current="page"' : ''}>${n.t}</a>`;
+    const cur = n.items.some(x => x.id === route);
+    return `<div class="nav-group ${cur ? 'current' : ''}" data-g="${gi}"><button aria-expanded="false" aria-haspopup="true">${n.group}${ic('chevron')}</button>
+      <div class="menu">${n.items.map(x => `<a href="#${x.id}" ${x.id === route ? 'aria-current="page"' : ''}><div>${x.t}<span>${x.d}</span></div></a>`).join('')}</div></div>`;
+  }).join('');
+  $('topActions').innerHTML = S.loggedIn
+    ? `<a class="me-chip" href="#member">${avatar(ME.name, { size: 30 })}<span>${ME.name}</span></a>`
+    : `<a class="btn ghost sm hide-sm" href="#login">登入</a><a class="btn primary sm" href="#register">免費註冊</a>`;
+}
+$('mainNav').addEventListener('click', e => {
+  const b = e.target.closest('.nav-group > button');
+  if (b) {
+    const g = b.parentElement, open = !g.classList.contains('open');
+    document.querySelectorAll('.nav-group.open').forEach(x => { x.classList.remove('open'); x.firstElementChild.setAttribute('aria-expanded', 'false'); });
+    if (open) { g.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+    return;
+  }
+  if (e.target.closest('a')) closeMobileNav();
+});
+document.addEventListener('click', e => { if (!e.target.closest('.nav-group')) document.querySelectorAll('.nav-group.open').forEach(x => { x.classList.remove('open'); x.firstElementChild.setAttribute('aria-expanded', 'false'); }); });
+function closeMobileNav() { $('mainNav').classList.remove('mobile-open'); document.querySelector('header.top').classList.remove('nav-open'); $('burger').setAttribute('aria-expanded', 'false'); if (!$('drawer').classList.contains('open')) $('scrim').classList.remove('open'); }
+$('burger').onclick = () => { const o = $('mainNav').classList.toggle('mobile-open'); document.querySelector('header.top').classList.toggle('nav-open', o); $('burger').setAttribute('aria-expanded', o); $('scrim').classList.toggle('open', o); };
+$('themeBtn').onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+};
+
+/* ---------- 抽屜 ---------- */
+const BG = () => [document.querySelector('.mock-flag'), document.querySelector('header.top'), $('app'), document.querySelector('footer.site')];
+let drawerReturn = null;
+function openDrawer(icon, title, meta, body) {
+  if (!$('drawer').classList.contains('open')) drawerReturn = document.activeElement;
+  BG().forEach(el => el && (el.inert = true));
+  $('dIcon').innerHTML = icon; $('dTitle').textContent = title; $('dMeta').innerHTML = meta; $('dBody').innerHTML = body;
+  $('drawer').classList.add('open'); $('drawer').setAttribute('aria-hidden', 'false'); $('scrim').classList.add('open'); $('dClose').focus();
+}
+function closeDrawer() {
+  const wasOpen = $('drawer').classList.contains('open');
+  BG().forEach(el => el && (el.inert = false));
+  $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden', 'true'); $('scrim').classList.remove('open');
+  document.querySelectorAll('tr.sel').forEach(r => r.classList.remove('sel'));
+  if (wasOpen && drawerReturn && document.contains(drawerReturn)) drawerReturn.focus();
+  drawerReturn = null;
+}
+$('dClose').onclick = closeDrawer;
+$('drawer').addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const f = [...$('drawer').querySelectorAll('button:not([disabled]), a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')];
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+$('scrim').onclick = () => { closeDrawer(); closeMobileNav(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeMobileNav(); } });
+
+/* ---------- 共用片段 ---------- */
+const head = (title, sub, right = '', crumb = '') => `<div class="page-head"><div>${crumb ? `<div class="crumb">${crumb}</div>` : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</div>`;
+function itemIcon(d) { return `<div class="ico"><svg class="i ${d.tier ? 't-' + d.tier : ''}" viewBox="0 0 24 24" style="${d.tier ? '' : 'color:var(--muted)'}">${ITEM_ICON[d.c]}</svg>${d.star ? `<span class="star">★${d.star}</span>` : ''}</div>`; }
+function itemMeta(d) { const p = [d.c]; if (d.lv) p.push('Lv.' + d.lv); return p.map(x => `<span>${x}</span>`).join('<span aria-hidden="true">·</span>') + (d.tier ? ` <span class="tier t-${d.tier}">${TIER[d.tier][0]}</span>` : ''); }
+const trend = t => t ? `<span class="trend ${t > 0 ? 'up' : 'down'}">${t > 0 ? '▲' : '▼'}${Math.abs(t)}%</span>` : '<span class="trend muted">持平</span>';
+const endsIn = m => m < 60 ? m + ' 分' : m < 1440 ? Math.floor(m / 60) + ' 時 ' + (m % 60) + ' 分' : '1 天以上';
+function spark(seed, tr) {
+  const pts = Array.from({ length: 14 }, (_, i) => 1 + Math.sin(i * 1.3 + seed) * 0.06 + (i / 13) * tr / 100);
+  const lo = Math.min(...pts), hi = Math.max(...pts), W = 340, H = 80, pad = 6;
+  const xy = pts.map((p, i) => [pad + i * (W - 2 * pad) / 13, H - pad - (p - lo) / (hi - lo || 1) * (H - 2 * pad)]);
+  const line = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const last = xy[xy.length - 1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H + 12}" role="img" aria-label="近 14 天成交單價走勢"><path d="${line} L${last[0].toFixed(1)} ${H} L${pad} ${H} Z" fill="var(--accent-soft)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" fill="var(--accent)"/><text x="${pad}" y="${H + 11}" font-size="11" fill="var(--muted)">14 天前</text><text x="${W - pad}" y="${H + 11}" font-size="11" fill="var(--muted)" text-anchor="end">今天</text></svg>`;
+}
+function itemDrawer(d, note) {
+  const stats = d.st ? `<div><div class="f-label" style="margin-bottom:8px">能力</div><dl class="kv">${Object.entries(d.st).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}${d.star ? `<dt>星力</dt><dd>★ ${d.star}</dd>` : ''}${(d.pot || []).map((p, i) => `<dt>${i ? '' : '潛能'}</dt><dd class="t-unique">${p}</dd>`).join('')}</dl></div>` : '';
+  openDrawer(itemIcon(d), d.n, itemMeta(d), `<div class="grid g2"><div class="box"><div class="small muted">單價</div><b class="price" style="font-size:18px">${money(d.unit)}</b></div><div class="box"><div class="small muted">${d.qty > 1 ? '總價（' + fmtN(d.qty) + ' 個）' : '剩餘時間'}</div><b class="price" style="font-size:18px">${d.qty > 1 ? money(d.total) : endsIn(d.mins)}</b></div></div>
+    ${stats}<div><div class="row between"><span class="f-label">近 14 天成交單價</span>${trend(d.trend)}</div>${spark(d.id, d.trend)}</div>
+    <div><div class="f-label">取得方式</div><p>${d.src}</p></div><div class="box small muted">${note}</div>`);
+}
+
+/* ---------- 各畫面 ---------- */
+const V = {};
+
+V.home = () => `
+<section class="hero"><div class="wrap">
+  <div>
+    <div class="status-pill"><span class="dot"></span>伺服器正常 · <span class="num">3,012</span> 人在線</div>
+    <h1>今天，也一起冒險吧。</h1>
+    <p class="lead">經驗 100 倍、時裝全免費、與正服同版本。十秒註冊，回家下載就能玩。</p>
+    <div class="row"><a class="btn primary lg" href="#register">免費註冊</a><a class="btn lg" href="#download">${ic('download')}下載遊戲</a></div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 460 320" role="img" aria-label="貓咪在山丘上看日出">
+    <circle cx="340" cy="120" r="56" fill="var(--accent)" opacity=".9"/>
+    <path d="M0 240 C80 190 160 200 230 230 S380 200 460 220 V320 H0Z" fill="var(--accent-soft)"/>
+    <path d="M0 270 C100 240 200 260 280 275 S400 250 460 262 V320 H0Z" fill="var(--surface)"/>
+    <g transform="translate(150 150) scale(1.6)">${avatar('hero', { size: 64 }).replace('<svg class="avatar" viewBox="0 0 64 64" aria-hidden="true" width="64" height="64">', '').replace('</svg>', '')}</g>
+  </svg>
+</div></section>
+<div class="wrap page">
+  <div class="panel stats-strip">
+    <div class="stat"><b>3,012</b><span>目前在線</span></div>
+    <div class="stat"><b>58</b><span>今日註冊</span></div>
+    <div class="stat"><b>1,348 天</b><span>穩定開服</span></div>
+    <div class="stat"><b>30,412</b><span>Discord 成員</span></div>
+  </div>
+
+  <div class="split-r">
+    <section class="panel">
+      <div class="panel-head"><h2>最新消息</h2><a class="link" href="#news">全部消息</a></div>
+      ${NEWS.slice(0, 5).map(n => `<a class="list-row" href="#news" data-news="${n.id}"><span class="tag ${n.type === '維護' ? 'warn' : n.type === '活動' ? 'accent' : ''}">${n.type}</span><span class="grow title">${n.title}</span><span class="date">${n.date.slice(5)}</span></a>`).join('')}
+    </section>
+    <section class="panel feature">
+      <span class="tag accent" style="align-self:flex-start;background:var(--surface)">新職業</span>
+      <h3>星詠者 開放建立</h3>
+      <p>用星光編織的遠距離輔助職業。建角送 Lv.200 跳級券與專屬時裝。</p>
+      <div class="row"><a class="btn primary" href="#register">建立帳號</a><a class="link" href="#guides">職業攻略</a></div>
+    </section>
+  </div>
+
+  <section>
+    <div class="sec-title"><h2>常用功能</h2></div>
+    <div class="panel grid g4" style="gap:0">
+      ${[['auction', 'store', '拍賣場', '查價格與成交紀錄'], ['rank', 'trophy', '排行榜', '等級、公會、BOSS'], ['codes', 'ticket', '代碼查詢', '3 組代碼可兌換'], ['guides', 'book', '攻略大全', '新手到 BOSS']].map(([h, i, t, d]) => `<a class="quick" href="#${h}"><span class="qi">${ic(i)}</span><div><b>${t}</b><span>${d}</span></div></a>`).join('')}
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title"><h2>本週熱門搭配</h2><a class="link" href="#salon">看更多</a></div>
+    <div class="grid g4">${LOOKS.slice(0, 4).map(lookCard).join('')}</div>
+  </section>
+
+  <section>
+    <div class="sec-title"><h2>三步開始玩</h2></div>
+    <ol class="steps">
+      <li class="panel"><b>註冊帳號</b><span class="muted">手機也能註冊，帳號同時用於遊戲與官網。</span><a class="link" href="#register">前往註冊</a></li>
+      <li class="panel"><b>下載遊戲</b><span class="muted">完整版約 67.7 GB，請預留 136 GB 空間。</span><a class="link" href="#download">下載說明</a></li>
+      <li class="panel"><b>登入開玩</b><span class="muted">卡關可看安裝教學，或到 Discord 問客服。</span><a class="link" href="#guides">安裝教學</a></li>
+    </ol>
+  </section>
+</div>`;
+
+function lookCard(l, i) {
+  const k = 'look-' + l.n;
+  const on = S.likes && S.likes[k];
+  return `<article class="panel look"><div class="stage">${avatar(l.by + l.n, { size: 120, hat: l.hat })}</div><div class="meta">
+    <b>${l.n}</b><div class="row"><span class="small muted">${l.by} · ${l.style}</span><button class="like" data-like="${k}" aria-pressed="${!!on}" aria-label="按讚 ${l.n}">${ic('heart')}<span>${fmtN(l.likes + (on ? 1 : 0))}</span></button></div></div></article>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-like]'); if (!b) return;
+  S.likes = S.likes || {}; const k = b.dataset.like; S.likes[k] = !S.likes[k];
+  const n = +b.querySelector('span').textContent.replace(/,/g, '');
+  b.setAttribute('aria-pressed', S.likes[k]); b.querySelector('span').textContent = fmtN(n + (S.likes[k] ? 1 : -1));
+});
+
+V.news = () => {
+  const st = S.news = S.news || { type: '全部', open: 1 };
+  const types = ['全部', '公告', '更新', '活動', '維護'];
+  const list = NEWS.filter(n => st.type === '全部' || n.type === st.type);
+  const cur = NEWS.find(n => n.id === st.open) || NEWS[0];
+  return `<div class="wrap page">${head('遊戲資訊', '公告、更新內容、活動與維護時間都在這裡。')}
+  <div class="tabs" role="tablist">${types.map(t => `<button role="tab" aria-selected="${t === st.type}" data-ntype="${t}">${t}</button>`).join('')}</div>
+  <div class="split">
+    <div class="panel">${list.map(n => `<button class="list-row" data-nopen="${n.id}" style="${n.id === cur.id ? 'background:var(--accent-soft)' : ''}"><div class="grow"><div class="row" style="gap:6px"><span class="tag ${n.type === '維護' ? 'warn' : n.type === '活動' ? 'accent' : ''}">${n.type}</span>${n.pin ? '<span class="tag">置頂</span>' : ''}</div><div class="title" style="margin-top:4px">${n.title}</div><div class="date">${n.date}</div></div></button>`).join('') || '<div class="empty">這個分類目前沒有消息。</div>'}</div>
+    <article class="panel panel-body article">
+      <div class="row"><span class="tag ${cur.type === '維護' ? 'warn' : cur.type === '活動' ? 'accent' : ''}">${cur.type}</span><span class="date">${cur.date} · 營運團隊</span></div>
+      <h2>${cur.title}</h2>
+      <p>親愛的冒險者們好，以下是本次${cur.type}的重點整理。若有問題，請到 Discord 客服頻道回報，並附上角色名稱與截圖。</p>
+      <h3>重點內容</h3>
+      <ul><li>新職業「星詠者」開放建立，建角贈送 Lv.200 跳級券。</li><li>拍賣場網頁版新增星力、潛能篩選。</li><li>修正部分地圖傳送點失效的問題。</li></ul>
+      <h3>時間</h3>
+      <p class="num">2026-12-12 10:00 至 2026-12-31 23:59（台北時間）</p>
+      <div class="box small">本公告內容為示意，實際以遊戲內公告為準。</div>
+    </article>
+  </div></div>`;
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-ntype]'); if (t) { S.news.type = t.dataset.ntype; render(); return; }
+  const o = e.target.closest('[data-nopen]'); if (o) { S.news.open = +o.dataset.nopen; render(); return; }
+  const h = e.target.closest('[data-news]'); if (h) { S.news = { type: '全部', open: +h.dataset.news }; }
+});
+
+V.download = () => `<div class="wrap page">${head('遊戲下載', '目前版本 V282.4，僅支援 Windows 電腦。')}
+  <div class="split-r">
+    <div class="stack">
+      <section class="panel panel-body stack" style="gap:16px">
+        <div class="row between"><div><div class="f-label">完整遊戲資料夾</div><div style="font-size:22px;font-weight:700">V282.4 · <span class="num">67.7 GB</span></div></div><span class="tag ok">最新版</span></div>
+        <div class="row"><a class="btn primary lg" href="#download" data-toast="示意稿：實際會開始下載">${ic('download')}主要下載</a><a class="btn lg" href="#download" data-toast="示意稿：替代入口">替代入口</a><a class="btn lg" href="#download" data-toast="示意稿：登入器下載">只下載登入器</a></div>
+        <p class="hint">兩個入口是同一份檔案。下載加解壓縮約需 136 GB 空間。SHA-256：<span class="num">9f2c…a71e</span></p>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>安裝步驟</h2><a class="link" href="#guides">圖文教學</a></div>
+        <ol class="panel-body" style="margin:0;padding-left:2.2em;display:grid;gap:10px">
+          <li>下載完整 ZIP，放在空間足夠的磁碟（不要放桌面）。</li>
+          <li>用 7-Zip 或 WinRAR 解壓縮，路徑不要有中文。</li>
+          <li>防毒軟體若攔截，把遊戲資料夾加入例外。</li>
+          <li>執行「貓谷登入器.exe」，用官網帳號登入。</li>
+        </ol>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>常見問題</h2></div>
+        <div class="panel-body stack">
+          <details><summary><b>解壓縮到一半出錯？</b></summary><p class="muted" style="margin-top:6px">通常是檔案沒下載完整。請比對 SHA-256，或改用替代入口重新下載。</p></details>
+          <details><summary><b>可以用 Mac 或手機玩嗎？</b></summary><p class="muted" style="margin-top:6px">目前只支援 Windows。手機可以先註冊帳號，回家再下載。</p></details>
+          <details><summary><b>登入器顯示版本不符？</b></summary><p class="muted" style="margin-top:6px">請下載最新登入器覆蓋舊檔。</p></details>
+        </div>
+      </section>
+    </div>
+    <aside class="panel sticky">
+      <div class="panel-head"><h2>電腦需求</h2></div>
+      <div class="tbl-wrap"><table><thead><tr><th></th><th>最低</th><th>建議</th></tr></thead><tbody>
+        <tr><td class="muted">系統</td><td>Win 10 64 位元</td><td>Win 11</td></tr>
+        <tr><td class="muted">CPU</td><td>i3 四代</td><td>i5 八代以上</td></tr>
+        <tr><td class="muted">記憶體</td><td>8 GB</td><td>16 GB</td></tr>
+        <tr><td class="muted">顯示卡</td><td>內顯</td><td>GTX 1050 以上</td></tr>
+        <tr><td class="muted">空間</td><td>136 GB</td><td>SSD 150 GB</td></tr>
+      </tbody></table></div>
+      <div class="panel-body"><a class="btn" style="width:100%" href="#download" data-toast="示意稿：會把載點寄到註冊信箱">把載點寄到我的信箱</a></div>
+    </aside>
+  </div></div>`;
+document.addEventListener('click', e => { const t = e.target.closest('[data-toast]'); if (t) { e.preventDefault(); toast(t.dataset.toast); } });
+
+V.salon = () => {
+  const st = S.salon = S.salon || { style: '全部', seed: 0 };
+  const styles = ['全部', ...new Set(LOOKS.map(l => l.style))];
+  let list = LOOKS.filter(l => st.style === '全部' || l.style === st.style);
+  if (st.seed) list = [...list.slice(st.seed % list.length), ...list.slice(0, st.seed % list.length)];
+  return `<div class="wrap page">${head('貓谷搭配', '玩家分享的時裝搭配。看到喜歡的可以按讚，或在遊戲內試穿。', `<div class="row"><button class="btn" data-reshuffle>換一組</button><button class="btn primary" data-toast="示意稿：會開啟上傳搭配表單">${ic('plus')}分享我的搭配</button></div>`)}
+    <div class="chips">${styles.map(s => `<button class="chip" aria-pressed="${s === st.style}" data-style="${s}">${s}</button>`).join('')}</div>
+    <div class="grid g4">${list.map(lookCard).join('')}</div></div>`;
+};
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-style]'); if (s) { S.salon.style = s.dataset.style; render(); return; }
+  if (e.target.closest('[data-reshuffle]')) { S.salon.seed++; render(); }
+});
+
+V.contest = () => {
+  const st = S.contest = S.contest || { voted: {} };
+  const used = Object.values(st.voted).filter(Boolean).length;
+  return `<div class="wrap page">${head('角色搭配大賽', '第 12 屆主題「冬日溫泉」。每人每天可投 3 票。', `<button class="btn primary" data-toast="示意稿：會開啟投稿表單">我要投稿</button>`)}
+    <div class="panel panel-body row between" style="background:var(--accent-soft);border-color:transparent">
+      <div><div class="f-label">投票截止</div><b class="num" style="font-size:20px">12/20 23:59</b><span class="muted small"> · 還有 9 天</span></div>
+      <div><div class="f-label">今日剩餘票數</div><b class="num" style="font-size:20px">${3 - used} / 3</b></div>
+      <div><div class="f-label">獎勵</div><b>冠軍：限定稱號＋時裝箱 ×10</b></div>
+    </div>
+    <div class="grid g3">${ENTRIES.map((l, i) => {
+      const v = !!st.voted[i];
+      return `<article class="panel look"><div class="stage">${avatar(l.by + l.n, { size: 120, hat: l.hat })}</div><div class="meta">
+        <div class="row"><b>${l.n}</b><span class="tag">#${String(i + 1).padStart(3, '0')}</span></div>
+        <div class="row"><span class="small muted">${l.by}</span><span class="num small">${fmtN(l.votes + (v ? 1 : 0))} 票</span></div>
+        <button class="btn ${v ? '' : 'primary'} sm" data-vote="${i}" ${!v && used >= 3 ? 'disabled' : ''}>${v ? ic('check') + '已投票（點擊取消）' : '投他一票'}</button></div></article>`;
+    }).join('')}</div>
+    <section><div class="sec-title"><h2>歷屆冠軍</h2></div>
+      <div class="panel">${[['第 11 屆', '萬聖節派對', '影子', '南瓜管家'], ['第 10 屆', '中秋賞月', '小桃', '月兔茶會'], ['第 9 屆', '夏日海灘', '布丁', '西瓜衝浪']].map(([a, b, c, d]) => `<div class="list-row">${avatar(c + d, { size: 40 })}<div class="grow"><div class="title">${d}</div><div class="small muted">${a} · ${b} · ${c}</div></div><span class="tag accent">冠軍</span></div>`).join('')}</div>
+    </section></div>`;
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-vote]'); if (!b || b.disabled) return;
+  const i = b.dataset.vote; S.contest.voted[i] = !S.contest.voted[i]; render(); toast(S.contest.voted[i] ? '已投票' : '已取消投票');
+});
+
+V.guild = () => {
+  const st = S.guild = S.guild || { q: '', rec: false };
+  const list = GUILDS.filter(g => g.n.includes(st.q.trim()) && (!st.rec || g.rec));
+  return `<div class="wrap page">${head('公會', '找一個一起打王、聊天的地方。', S.loggedIn ? `<a class="btn" href="#member" data-mtab="guild">我的公會</a>` : '')}
+  <div class="split-r">
+    <section class="panel">
+      <div class="panel-head" style="gap:12px"><div class="search" style="flex:1;min-width:180px">${ic('search')}<input class="input" id="guildQ" type="search" placeholder="搜尋公會名稱" value="${esc(st.q)}"></div><label class="check"><input type="checkbox" id="guildRec" ${st.rec ? 'checked' : ''}>只看招募中</label></div>
+      <div class="tbl-wrap"><table class="cards"><thead><tr><th>公會</th><th class="r">等級</th><th class="r">成員</th><th>會長</th><th></th></tr></thead><tbody>
+      ${list.map(g => `<tr class="click" data-guild="${g.n}" tabindex="0" aria-label="查看 ${g.n} 詳情"><td class="wide"><div class="item"><div class="ico" style="background:var(--accent-soft);color:var(--accent-strong)">${ic('shield')}</div><div><div class="iname">${g.n}</div><div class="imeta">第 ${g.rank} 名</div></div></div></td><td class="r num">Lv.${g.lv}</td><td class="r num">${g.mem}/${g.max}</td><td class="hide-sm">${g.lead}</td><td class="r">${g.rec ? '<span class="tag ok">招募中</span>' : '<span class="tag">額滿</span>'}</td></tr>`).join('')}
+      </tbody></table></div>${list.length ? '' : '<div class="empty">沒有符合的公會，試試清除「只看招募中」。</div>'}
+    </section>
+    <aside class="panel panel-body stack sticky">
+      <h2 style="font-size:19px">建立公會</h2>
+      <p class="muted">角色 Lv.100 以上、持有 500 萬金幣，在遊戲內找「公會管理員」即可建立。</p>
+      <ul style="margin:0;padding-left:1.2em" class="muted"><li>最多 200 人，依公會等級提升上限</li><li>每週三 21:00 開放公會王</li><li>公會排行依每週貢獻計算</li></ul>
+      <a class="link" href="#guides">公會系統攻略</a>
+    </aside>
+  </div></div>`;
+};
+document.addEventListener('input', e => { if (e.target.id === 'guildQ') { S.guild.q = e.target.value; render(true); } });
+document.addEventListener('change', e => { if (e.target.id === 'guildRec') { S.guild.rec = e.target.checked; render(); } });
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-guild]'); if (!r) return;
+  const g = GUILDS.find(x => x.n === r.dataset.guild);
+  document.querySelectorAll('tr.sel').forEach(x => x.classList.remove('sel')); r.classList.add('sel');
+  openDrawer(`<div class="ico" style="background:var(--accent-soft);color:var(--accent-strong)">${ic('shield')}</div>`, g.n, `<span>Lv.${g.lv}</span><span>·</span><span>第 ${g.rank} 名</span>`,
+    `<p>${g.desc}</p><dl class="kv"><dt>會長</dt><dd>${g.lead}</dd><dt>成員</dt><dd>${g.mem} / ${g.max}</dd><dt>本週貢獻</dt><dd>${fmtN(98000 - g.rank * 9100)}</dd></dl>
+     <div><div class="f-label" style="margin-bottom:8px">活躍成員</div><div class="row">${PLAYERS.slice(g.rank, g.rank + 5).map(p => `<span title="${p.n}">${avatar(p.n, { size: 36 })}</span>`).join('')}</div></div>
+     <button class="btn primary" ${g.rec ? '' : 'disabled'} data-toast="示意稿：已送出入會申請">${g.rec ? '申請加入' : '目前額滿'}</button>`);
+});
+
+V.lottery = () => {
+  const st = S.lottery = S.lottery || { result: null, left: 3 };
+  const r = st.result;
+  return `<div class="wrap page">${head('抽獎活動', '冬日溫泉祭獎池 · 12/12–12/31。每日登入遊戲 30 分鐘可獲得 1 次抽獎機會。')}
+  <div class="split-r">
+    <section class="panel">
+      <div class="panel-head"><h2>本期獎池</h2><span class="small muted">機率公開，總和 100%</span></div>
+      ${PRIZES.map(p => `<div class="prize"><div class="ico">${ic('gift')}</div><div class="grow"><div class="row" style="gap:6px"><b>${p.n}</b>${p.tier ? `<span class="tier t-${p.tier}">${TIER[p.tier][0]}</span>` : ''}</div><div class="bar"><i style="width:${Math.max(p.p, 1.5)}%"></i></div></div><span class="num">${p.p}%</span></div>`).join('')}
+    </section>
+    <aside class="stack sticky">
+      <div class="panel panel-body stack">
+        <div class="draw-result ${r && r.tier ? 'win' : ''}" aria-live="polite">${r ? `${ic('gift')}<div class="small muted">你抽到了</div><b style="font-size:18px">${r.n}</b>${r.tier ? `<span class="tier t-${r.tier}">${TIER[r.tier][0]}</span>` : ''}<div class="small muted">獎品已寄到遊戲內信箱</div>` : '<span class="muted">按下方按鈕抽獎</span>'}</div>
+        <button class="btn primary lg" data-draw ${S.loggedIn ? (st.left ? '' : 'disabled') : ''}>${S.loggedIn ? `抽一次（剩 ${st.left} 次）` : '登入後抽獎'}</button>
+        <p class="hint">示意稿：抽獎結果依上方機率隨機產生，不會真的發獎。</p>
+      </div>
+      <div class="panel"><div class="panel-head"><h2>最近中獎</h2></div>${[['雪球', '星力保護券', '2 分鐘前'], ['黑糖', '潛能方塊（紅）×5', '6 分鐘前'], ['湯圓', '溫泉祭限定坐騎「木桶浴」', '18 分鐘前'], ['可可', '經驗加倍券（1 小時）', '21 分鐘前']].map(([a, b, c]) => `<div class="list-row">${avatar(a, { size: 32 })}<div class="grow"><b>${a}</b><div class="small muted">${b}</div></div><span class="date">${c}</span></div>`).join('')}</div>
+    </aside>
+  </div></div>`;
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-draw]'); if (!b || b.disabled) return;
+  if (!S.loggedIn) { location.hash = 'login'; return; }
+  let x = Math.random() * 100, pick = PRIZES[PRIZES.length - 1];
+  for (const p of PRIZES) { if (x < p.p) { pick = p; break; } x -= p.p; }
+  S.lottery.result = pick; S.lottery.left--; render();
+});
+
+function aucList(st) {
+  const min = st.pmin === '' ? 0 : +st.pmin * 1e4, max = st.pmax === '' ? Infinity : +st.pmax * 1e4;
+  const tierMin = st.tier && own(TIER, st.tier) ? TIER[st.tier][1] : 0;
+  const list = ITEMS.filter(d => (st.cat === '全部' || d.c === st.cat) && d.n.includes(st.q.trim()) && d.unit >= min && d.unit <= max && (!tierMin || (d.tier && TIER[d.tier][1] >= tierMin)) && (!st.soon || d.mins < 60))
+    .sort({ ends: (a, b) => a.mins - b.mins, unitAsc: (a, b) => a.unit - b.unit, unitDesc: (a, b) => b.unit - a.unit, new: (a, b) => b.listed - a.listed }[st.sort]);
+  return list;
+}
+const aucOpt = (v, t, cur) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
+function aucResults(st) {
+  const list = aucList(st), opt = aucOpt;
+  return `<div class="panel-head"><span class="muted small">找到 <b class="num" style="color:var(--fg)">${list.length}</b> 件道具</span><label class="small">排序 <select class="input" id="aSort" style="width:auto;display:inline-block;padding:5px 8px" aria-label="排序方式">${opt('ends', '即將結束', st.sort)}${opt('unitAsc', '單價低到高', st.sort)}${opt('unitDesc', '單價高到低', st.sort)}${opt('new', '最新上架', st.sort)}</select></label></div>
+      <div class="tbl-wrap"><table class="cards"><thead><tr><th>道具</th><th class="r">數量</th><th class="r">單價</th><th class="r">總價</th><th class="r">結束</th></tr></thead><tbody>
+      ${list.map(d => `<tr class="click" data-item="${d.id}" tabindex="0"><td class="wide"><div class="item">${itemIcon(d)}<div style="min-width:0"><div class="iname">${d.n}</div><div class="imeta">${itemMeta(d)}</div></div></div></td><td class="r num hide-sm">${fmtN(d.qty)}</td><td class="r"><div class="price" title="${fmtN(d.unit)} 金幣">${money(d.unit)}</div>${trend(d.trend)}</td><td class="r small muted num hide-sm" title="${fmtN(d.total)} 金幣">${d.qty > 1 ? money(d.total) : '—'}</td><td class="r"><span style="white-space:nowrap;${d.mins < 60 ? 'color:var(--down);font-weight:700' : ''}">${endsIn(d.mins)}</span></td></tr>`).join('')}
+      </tbody></table></div>${list.length ? '' : '<div class="empty">沒有符合條件的道具。試著放寬單價範圍，或清除分類。</div>'}`;
+}
+V.auction = () => {
+  const st = S.auc = S.auc || { cat: '全部', q: '', pmin: '', pmax: '', tier: '', soon: false, sort: 'ends' };
+  const opt = (v, t, cur) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
+  return `<div class="wrap page">${head('拍賣場', '查詢遊戲內上架道具與成交行情。買賣請在遊戲內進行。', `<div class="row" style="gap:28px"><div class="stat"><b>1,284</b><span>上架中</span></div><div class="stat"><b>326</b><span>今日成交</span></div><div class="stat"><b>3 分鐘前</b><span>資料更新</span></div></div>`)}
+  <div class="split">
+    <aside class="panel panel-body stack sticky" style="gap:18px" aria-label="篩選">
+      <div class="field"><label for="aQ">道具名稱</label><div class="search">${ic('search')}<input class="input" id="aQ" type="search" placeholder="例如：手套、卷軸" value="${esc(st.q)}"></div></div>
+      <div class="field"><span class="f-label">分類</span><div class="chips">${['全部', ...Object.keys(ITEM_ICON)].map(c => `<button class="chip" data-acat="${c}" aria-pressed="${c === st.cat}">${c}</button>`).join('')}</div></div>
+      <div class="field"><span class="f-label">單價（萬金幣）</span><div class="row" style="flex-wrap:nowrap;gap:6px"><input class="input" id="aMin" type="number" min="0" placeholder="最低" aria-label="最低單價" value="${esc(st.pmin)}"><span>–</span><input class="input" id="aMax" type="number" min="0" placeholder="最高" aria-label="最高單價" value="${esc(st.pmax)}"></div></div>
+      <div class="field"><label for="aTier">潛能等級</label><select class="input" id="aTier">${opt('', '不限', st.tier)}${opt('rare', '稀有以上', st.tier)}${opt('epic', '罕見以上', st.tier)}${opt('unique', '傳說以上', st.tier)}${opt('legend', '傳奇', st.tier)}</select></div>
+      <label class="check"><input id="aSoon" type="checkbox" ${st.soon ? 'checked' : ''}>只看 1 小時內結束</label>
+      <button class="btn ghost sm" style="justify-content:flex-start;padding-left:0;color:var(--accent-strong)" data-areset>清除所有條件</button>
+    </aside>
+    <section class="panel" id="aucRes" aria-live="polite">${aucResults(st)}</section>
+  </div></div>`;
+};
+document.addEventListener('input', e => {
+  const m = { aQ: 'q', aMin: 'pmin', aMax: 'pmax' }[e.target.id]; if (m) { S.auc[m] = e.target.value; $('aucRes').innerHTML = aucResults(S.auc); }
+});
+document.addEventListener('change', e => {
+  const id = e.target.id;
+  if (id === 'aTier') S.auc.tier = e.target.value; else if (id === 'aSoon') S.auc.soon = e.target.checked; else if (id === 'aSort') S.auc.sort = e.target.value; else return;
+  render();
+});
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-acat]'); if (c) { S.auc.cat = c.dataset.acat; render(); return; }
+  if (e.target.closest('[data-areset]')) { S.auc = null; render(); return; }
+  const r = e.target.closest('[data-item]'); if (!r) return;
+  document.querySelectorAll('tr.sel').forEach(x => x.classList.remove('sel')); r.classList.add('sel');
+  itemDrawer(ITEMS[+r.dataset.item], `網頁版僅供查詢。要購買請在遊戲內打開拍賣場，搜尋「${ITEMS[+r.dataset.item].n}」。`);
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-item], tr[data-guild]')) { e.preventDefault(); e.target.click(); } });
+
+V.rank = () => {
+  const st = S.rank = S.rank || { tab: 'lv', job: '' };
+  const tabs = { lv: '等級', fame: '人氣', guild: '公會', boss: 'BOSS 擊殺' };
+  if (st.tab === 'guild') {
+    return `<div class="wrap page">${head('排行榜', '每小時更新一次。上次更新 10:00。')}${rankTabs(tabs, st.tab)}
+    <section class="panel"><div class="tbl-wrap"><table class="cards"><thead><tr><th>名次</th><th>公會</th><th class="r">等級</th><th class="r">成員</th><th>會長</th></tr></thead><tbody>
+    ${GUILDS.map(g => `<tr><td class="rank-no">${g.rank}</td><td class="wide"><b>${g.n}</b></td><td class="r num">Lv.${g.lv}</td><td class="r num">${g.mem}</td><td class="hide-sm">${g.lead}</td></tr>`).join('')}
+    </tbody></table></div></section></div>`;
+  }
+  const key = { lv: 'lv', fame: 'fame', boss: 'boss' }[st.tab];
+  const unit = { lv: v => 'Lv.' + v, fame: v => fmtN(v), boss: v => v + ' 次' }[st.tab];
+  const list = PLAYERS.filter(p => !st.job || p.job === st.job).sort((a, b) => b[key] - a[key]);
+  const top = list.slice(0, 3), rest = list.slice(3);
+  const pod = (p, i) => p ? `<div class="panel p ${i === 0 ? 'first' : ''}"><span class="rk">第 ${i + 1} 名</span>${avatar(p.n, { size: 64 })}<b>${p.n}</b><span class="small muted">${p.job}</span><span class="num">${unit(p[key])}</span></div>` : '<div></div>';
+  return `<div class="wrap page">${head('排行榜', '每小時更新一次。上次更新 10:00。', `<select class="input" id="rJob" style="width:auto" aria-label="職業篩選"><option value="">全部職業</option>${JOBS.map(j => `<option ${j === st.job ? 'selected' : ''}>${j}</option>`).join('')}</select>`)}
+    ${rankTabs(tabs, st.tab)}
+    ${list.length ? `<div class="podium">${pod(top[1], 1)}${pod(top[0], 0)}${pod(top[2], 2)}</div>` : ''}
+    <section class="panel"><div class="tbl-wrap"><table class="cards"><thead><tr><th>名次</th><th>角色</th><th>職業</th><th>公會</th><th class="r">${tabs[st.tab]}</th><th class="r">變化</th></tr></thead><tbody>
+    ${rest.map((p, i) => `<tr><td class="rank-no">${i + 4}</td><td class="wide"><div class="item">${avatar(p.n, { size: 32 })}<b>${p.n}</b></div></td><td class="hide-sm">${p.job}</td><td class="hide-sm muted">${p.guild}</td><td class="r num">${unit(p[key])}</td><td class="r">${p.delta ? `<span class="trend ${p.delta > 0 ? 'up' : 'down'}">${p.delta > 0 ? '▲' : '▼'}${Math.abs(p.delta)}</span>` : '<span class="trend muted">—</span>'}</td></tr>`).join('')}
+    </tbody></table></div>${list.length ? '' : '<div class="empty">這個職業還沒有上榜角色。</div>'}</section>
+    ${S.loggedIn ? `<div class="panel panel-body row between"><div class="item">${avatar(ME.name, { size: 36 })}<div><b>你的名次</b><div class="small muted">${ME.name} · ${ME.job}</div></div></div><span class="num" style="font-size:20px">第 1 名</span></div>` : ''}</div>`;
+};
+const rankTabs = (tabs, cur) => `<div class="tabs" role="tablist">${Object.entries(tabs).map(([k, t]) => `<button role="tab" aria-selected="${k === cur}" data-rtab="${k}">${t}</button>`).join('')}</div>`;
+document.addEventListener('click', e => { const t = e.target.closest('[data-rtab]'); if (t) { S.rank.tab = t.dataset.rtab; render(); } });
+document.addEventListener('change', e => { if (e.target.id === 'rJob') { S.rank.job = e.target.value; render(); } });
+
+V.codes = () => `<div class="wrap page">${head('代碼查詢', '在遊戲內按 ESC →「兌換代碼」輸入。每個帳號每組代碼限用一次。')}
+  <div class="grid g2">${CODES.map(c => `<div class="panel code-card ${c.ok ? '' : 'expired'}">
+    <div class="row between"><span class="tag ${c.ok ? 'ok' : ''}">${c.ok ? '可兌換' : '已過期'}</span><span class="small muted">期限：<span class="num">${c.exp}</span></span></div>
+    <div class="row" style="flex-wrap:nowrap"><div class="code-str" style="flex:1">${c.code}</div><button class="btn sm" data-copy="${c.code}" ${c.ok ? '' : 'disabled'} aria-label="複製 ${c.code}">${ic('copy')}複製</button></div>
+    <p class="muted">${c.reward}</p></div>`).join('')}</div>
+  <p class="hint">新代碼會先在 Discord 公告頻道發布。</p></div>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b && !b.disabled) copyText(b.dataset.copy); });
+
+V.guides = () => {
+  const st = S.guides = S.guides || { cat: '', q: '', open: null };
+  if (st.open !== null) {
+    const g = GUIDES[st.open];
+    return `<div class="wrap page"><div><div class="crumb"><a class="link" href="#guides" data-gback>攻略大全</a> / ${g.cat}</div></div>
+    <article class="panel panel-body article" style="max-width:none"><div style="max-width:70ch;display:flex;flex-direction:column;gap:14px">
+      <h2>${g.t}</h2><div class="row small muted">${avatar(g.by, { size: 28 })}<span>${g.by}</span><span>·</span><span class="num">更新 ${g.up}</span><span>·</span><span>約 ${g.min} 分鐘</span></div>
+      <p>這篇整理了最常被問到的重點。如果內容和遊戲實際不同，請在論壇回報，我們會盡快更新。</p>
+      <h3>你需要準備</h3><ul><li>角色等級符合條件</li><li>背包至少留 10 格</li><li>回復藥水 100 瓶以上</li></ul>
+      <h3>步驟</h3><ol><li>到貓谷村找「導師喵」接任務。</li><li>依地圖指示前往目標區域。</li><li>完成後回報，獎勵會直接進背包。</li></ol>
+      <div class="box small">本文為示意內容。</div></div></article></div>`;
+  }
+  const list = GUIDES.filter(g => (!st.cat || g.cat === st.cat) && g.t.includes(st.q.trim()));
+  return `<div class="wrap page">${head('攻略大全', '新手入門、系統說明、BOSS 打法，玩家與官方一起整理。')}
+  <div class="split">
+    <aside class="panel side-nav sticky" aria-label="攻略分類">
+      <button aria-current="${!st.cat}" data-gcat="">全部 <span class="badge" style="background:var(--surface-2);color:var(--muted)">${GUIDES.length}</span></button>
+      ${GUIDE_CATS.map(c => `<button aria-current="${c === st.cat}" data-gcat="${c}">${c}<span class="badge" style="background:var(--surface-2);color:var(--muted)">${GUIDES.filter(g => g.cat === c).length}</span></button>`).join('')}
+    </aside>
+    <section class="stack">
+      <div class="search">${ic('search')}<input class="input" id="gQ" type="search" placeholder="搜尋攻略，例如：每週、BOSS" value="${esc(st.q)}"></div>
+      <div class="panel">${list.map(g => `<button class="list-row" data-gopen="${GUIDES.indexOf(g)}"><div class="grow"><div class="row" style="gap:6px"><span class="tag">${g.cat}</span>${g.hot ? '<span class="tag accent">熱門</span>' : ''}</div><div class="title" style="margin-top:4px">${g.t}</div><div class="small muted">${g.by} · 約 ${g.min} 分鐘 · <span class="num">${g.up}</span></div></div>${ic('arrow')}</button>`).join('') || '<div class="empty">找不到相關攻略，換個關鍵字試試。</div>'}</div>
+    </section>
+  </div></div>`;
+};
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-gcat]'); if (c) { S.guides.cat = c.dataset.gcat; render(); return; }
+  const o = e.target.closest('[data-gopen]'); if (o) { S.guides.open = +o.dataset.gopen; render(); scrollTo(0, 0); return; }
+  if (e.target.closest('[data-gback]')) { e.preventDefault(); S.guides.open = null; render(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'gQ') { S.guides.q = e.target.value; render(true); } });
+
+V.wiki = () => {
+  const st = S.wiki = S.wiki || { q: '', sel: 0 };
+  const list = ITEMS.filter(d => d.n.includes(st.q.trim()));
+  const d = ITEMS[st.sel];
+  return `<div class="wrap page">${head('道具百科', '道具能力、取得方式與拍賣場近期行情。')}
+  <div class="split">
+    <aside class="panel sticky">
+      <div class="panel-body" style="padding-bottom:8px"><div class="search">${ic('search')}<input class="input" id="wQ" type="search" placeholder="搜尋道具" value="${esc(st.q)}"></div></div>
+      <div style="max-height:520px;overflow-y:auto">${list.map(x => `<button class="list-row" data-wsel="${x.id}" style="padding:10px 16px;${x.id === d.id ? 'background:var(--accent-soft)' : ''}">${itemIcon(x)}<div class="grow"><div class="iname">${x.n}</div><div class="imeta">${itemMeta(x)}</div></div></button>`).join('') || '<div class="empty">找不到道具。</div>'}</div>
+    </aside>
+    <article class="panel">
+      <div class="panel-head" style="justify-content:flex-start;gap:14px">${itemIcon(d)}<div><h2>${d.n}</h2><div class="imeta">${itemMeta(d)}</div></div></div>
+      <div class="panel-body grid g2" style="gap:24px">
+        <div class="stack">
+          ${d.st ? `<div><div class="f-label" style="margin-bottom:8px">基本能力</div><dl class="kv">${Object.entries(d.st).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}${d.lv ? `<dt>需求等級</dt><dd>${d.lv}</dd>` : ''}</dl></div>` : '<p class="muted">這是消耗或材料道具，沒有能力數值。</p>'}
+          <div><div class="f-label">取得方式</div><p>${d.src}</p></div>
+          <div><div class="f-label">說明</div><p class="muted">由貓谷工匠打造的道具。部分道具可以交易，帳號綁定的道具無法上架拍賣場。</p></div>
+        </div>
+        <div class="stack">
+          <div class="row between"><span class="f-label">拍賣場近 14 天單價</span>${trend(d.trend)}</div>
+          ${spark(d.id + 3, d.trend)}
+          <div class="grid g2"><div class="box"><div class="small muted">目前最低</div><b class="price">${money(d.unit)}</b></div><div class="box"><div class="small muted">上架中</div><b class="num">${3 + d.id % 9} 件</b></div></div>
+          <a class="btn" href="#auction" data-goauc="${d.n}">在拍賣場查看</a>
+        </div>
+      </div>
+    </article>
+  </div></div>`;
+};
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-wsel]'); if (s) { S.wiki.sel = +s.dataset.wsel; render(); return; }
+  const a = e.target.closest('[data-goauc]'); if (a) { S.auc = { cat: '全部', q: a.dataset.goauc, pmin: '', pmax: '', tier: '', soon: false, sort: 'ends' }; }
+});
+document.addEventListener('input', e => { if (e.target.id === 'wQ') { S.wiki.q = e.target.value; render(true); } });
+
+V.familiars = () => {
+  const st = S.fam = S.fam || { r: '' };
+  const list = FAMS.filter(f => !st.r || f.r === st.r);
+  return `<div class="wrap page">${head('萌獸圖鑑', `共 ${FAMS.length} 隻萌獸。在野外擊敗怪物有機率取得萌獸卡。`)}
+  <div class="chips"><button class="chip" aria-pressed="${!st.r}" data-fr="">全部</button>${Object.entries(TIER).map(([k, [t]]) => `<button class="chip" aria-pressed="${k === st.r}" data-fr="${k}">${t}</button>`).join('')}</div>
+  <div class="grid g4">${list.map(f => `<article class="panel look"><div class="stage">${avatar('fam' + f.n, { size: 110 })}</div><div class="meta"><div class="row"><b>${f.n}</b><span class="tier t-${f.r}">${TIER[f.r][0]}</span></div><span class="small">${f.skill}</span><span class="small muted">裝備效果：${f.hp}</span></div></article>`).join('')}</div></div>`;
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-fr]'); if (b) { S.fam.r = b.dataset.fr; render(); } });
+
+V.login = () => `<div class="wrap page"><div class="panel auth">
+  <div class="side"><h2>歡迎回到貓貓谷</h2><p class="muted">官網帳號就是遊戲帳號。登入後可以：</p>
+    <ul><li>${ic('check')}查看角色、交易紀錄與公會</li><li>${ic('check')}抽獎、投票、領取活動獎勵</li><li>${ic('check')}私訊 GM，追蹤問題處理進度</li></ul></div>
+  <form id="loginForm" novalidate>
+    <h1>會員登入</h1>
+    <div class="field"><label for="lAcc">遊戲帳號</label><input class="input" id="lAcc" autocomplete="username" value="meowtest"></div>
+    <div class="field"><div class="row between"><label for="lPw">密碼</label><a class="link small" href="#login" data-toast="示意稿：請透過 Discord 客服重設密碼">忘記密碼？</a></div><input class="input" id="lPw" type="password" autocomplete="current-password" value="password123"></div>
+    <p class="hint bad" id="lErr" hidden>帳號或密碼不能空白。</p>
+    <label class="check"><input type="checkbox" id="lRemember" checked>30 天內自動登入</label>
+    <button class="btn primary lg" type="submit">登入</button>
+    <div class="or">或</div>
+    <button class="btn lg" type="button" data-toast="示意稿：會跳轉到 Discord 授權">${ic('discord')}用 Discord 登入</button>
+    <p class="small muted" style="text-align:center">還沒有帳號？<a class="link" href="#register">免費註冊</a></p>
+  </form></div></div>`;
+document.addEventListener('submit', e => {
+  if (e.target.id === 'loginForm') {
+    e.preventDefault();
+    const ok = $('lAcc').value.trim() && $('lPw').value; $('lErr').hidden = !!ok; if (!ok) return;
+    S.loggedIn = true; toast('登入成功'); location.hash = 'member';
+  }
+  if (e.target.id === 'regForm') {
+    e.preventDefault();
+    const v = regCheck(true); if (!v.ok) { toast('請修正標紅的欄位'); $(v.first).focus(); return; }
+    S.loggedIn = true; toast('註冊成功，歡迎加入貓貓谷'); location.hash = 'download';
+  }
+  if (e.target.id === 'ticketForm') {
+    e.preventDefault();
+    const t = $('tkText').value.trim(); if (!t) return;
+    ME.tickets[S.member.ticket || 0].msgs.push(['me', t]); render(); toast('已送出');
+  }
+});
+
+function regCheck(submitted) {
+  const acc = $('rAcc').value.trim(), pw = $('rPw').value, mail = $('rMail').value.trim();
+  const accOk = /^[A-Za-z0-9]{4,12}$/.test(acc), mailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail);
+  let score = 0; if (pw.length >= 8) score++; if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++; if (/\d/.test(pw)) score++; if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 12) score++;
+  const pwOk = pw.length >= 8, tosOk = $('rTos').checked;
+  const set = (id, show, okText, badText, ok) => { const h = $(id); h.textContent = show ? (ok ? okText : badText) : h.dataset.def; h.className = 'hint' + (show ? (ok ? ' ok' : ' bad') : ''); const inp = $(h.dataset.for); if (inp) inp.setAttribute('aria-invalid', show && !ok ? 'true' : 'false'); };
+  set('rAccH', submitted || acc.length > 0, '可以使用', '4–12 個英文字母或數字', accOk);
+  set('rPwH', submitted || pw.length > 0, ['', '強度：弱', '強度：普通', '強度：好', '強度：很好'][score] || '強度：弱', '至少 8 個字元', pwOk);
+  set('rMailH', submitted || mail.length > 0, '', 'Email 格式不正確', mailOk);
+  document.querySelectorAll('#rMeter i').forEach((el, i) => el.classList.toggle('on', i < score));
+  $('rTosH').hidden = tosOk || !submitted;
+  const first = [[accOk, 'rAcc'], [pwOk, 'rPw'], [mailOk, 'rMail'], [tosOk, 'rTos']].find(x => !x[0]);
+  return { ok: accOk && pwOk && mailOk && tosOk, first: first && first[1] };
+}
+V.register = () => `<div class="wrap page"><div class="panel auth">
+  <form id="regForm" novalidate>
+    <h1>註冊帳號</h1><p class="muted" style="margin-top:-8px">十秒完成，手機也能先建好帳號。</p>
+    <div class="field"><label for="rAcc">遊戲帳號</label><input class="input" id="rAcc" aria-describedby="rAccH" autocomplete="username" placeholder="4–12 個英文字母或數字"><span class="hint" id="rAccH" data-for="rAcc" data-def="這個帳號會用來登入遊戲和官網">這個帳號會用來登入遊戲和官網</span></div>
+    <div class="field"><label for="rPw">密碼</label><input class="input" id="rPw" aria-describedby="rPwH" type="password" autocomplete="new-password"><div class="meter" id="rMeter"><i></i><i></i><i></i><i></i></div><span class="hint" id="rPwH" data-for="rPw" data-def="至少 8 個字元，混用大小寫與數字更安全">至少 8 個字元，混用大小寫與數字更安全</span></div>
+    <div class="field"><label for="rMail">電子郵件</label><input class="input" id="rMail" aria-describedby="rMailH" type="email" autocomplete="email" placeholder="name@example.com"><span class="hint" id="rMailH" data-for="rMail" data-def="用來寄送下載連結與找回密碼">用來寄送下載連結與找回密碼</span></div>
+    <div class="field"><label class="check"><input type="checkbox" id="rTos" checked>我同意使用條款與隱私權政策</label><span class="hint bad" id="rTosH" hidden>要先同意使用條款才能註冊。</span></div>
+    <button class="btn primary lg" type="submit">建立帳號</button>
+    <p class="small muted" style="text-align:center">已經有帳號？<a class="link" href="#login">登入</a></p>
+  </form>
+  <div class="side"><h2>建號就送新手禮</h2>
+    <ul><li>${ic('gift')}<div><b>寵物輪迴＋新手大禮包</b><div class="small muted">登入遊戲後到信箱領取</div></div></li>
+    <li>${ic('sparkle')}<div><b>經驗 100 倍</b><div class="small muted">十分鐘就能到 Lv.200</div></div></li>
+    <li>${ic('shirt')}<div><b>時裝全免費</b><div class="small muted">先到貓谷搭配看別人怎麼穿</div></div></li>
+    <li>${ic('users')}<div><b>3 萬人的 Discord</b><div class="small muted">問攻略、找公會、看活動公告</div></div></li></ul></div>
+</div></div>`;
+document.addEventListener('input', e => { if (['rAcc', 'rPw', 'rMail'].includes(e.target.id)) regCheck(); });
+document.addEventListener('change', e => { if (e.target.id === 'rTos') regCheck(); });
+
+V.member = () => {
+  if (!S.loggedIn) return `<div class="wrap page"><div class="panel panel-body stack" style="max-width:480px;margin:40px auto;text-align:center;align-items:center">${ic('user')}<h1 style="font-size:24px">請先登入</h1><p class="muted">會員中心可以查看角色、交易紀錄和 GM 私訊。</p><div class="row"><a class="btn primary" href="#login">登入</a><button class="btn" data-demo-login>用示範帳號看看</button></div></div></div>`;
+  const st = S.member = S.member || { tab: 'overview', ticket: 0, tfilter: '全部' };
+  const tabs = [['overview', 'home', '總覽'], ['trade', 'swap', '交易區'], ['gm', 'chat', '私訊 GM', ME.tickets.filter(t => t.st === '處理中').length], ['guild', 'shield', '我的公會'], ['account', 'user', '帳號安全']];
+  return `<div class="wrap page">
+  <div class="page-head"><div class="item">${avatar(ME.name, { size: 56 })}<div><h1 style="font-size:28px">${ME.name}</h1><p class="muted">${ME.job} · Lv.${ME.lv} · ${ME.guild}</p></div></div>
+    <div class="row" style="gap:28px"><div class="stat"><b>${fmtN(ME.points)}</b><span>貓谷點數</span></div><div class="stat"><b>${ME.chars.length}</b><span>角色</span></div><button class="btn sm" data-logout>${ic('logout')}登出</button></div></div>
+  <div class="split">
+    <nav class="panel side-nav sticky" aria-label="會員中心">${tabs.map(([k, i, t, b]) => `<button aria-current="${k === st.tab}" data-mtab="${k}">${ic(i)}${t}${b ? `<span class="badge">${b}</span>` : ''}</button>`).join('')}</nav>
+    <div class="stack" style="gap:20px">${memberTab(st)}</div>
+  </div></div>`;
+};
+function memberTab(st) {
+  if (st.tab === 'overview') return `
+    <section class="panel"><div class="panel-head"><h2>每日簽到</h2><button class="btn primary sm" data-sign ${S.signed ? 'disabled' : ''}>${S.signed ? '今天已簽到' : '簽到領 100 點'}</button></div>
+      <div class="panel-body"><div class="week">${['一', '二', '三', '四', '五', '六', '日'].map((d, i) => `<div class="${i < 3 || (i === 3 && S.signed) ? 'done' : ''} ${i === 3 ? 'today' : ''}">${d}${i < 3 || (i === 3 && S.signed) ? '<br>✓' : '<br>&nbsp;'}</div>`).join('')}</div><p class="hint" style="margin-top:8px">連續簽到 7 天加送潛能方塊 ×3。</p></div></section>
+    <section><div class="sec-title"><h2>我的角色</h2></div><div class="grid g3">${ME.chars.map(c => `<div class="panel char">${avatar(c.n, { size: 56 })}<div style="flex:1;min-width:0"><b>${c.n}</b><div class="small muted">${c.job} · Lv.${c.lv} · ${c.map}</div><div class="exp" title="經驗 ${c.exp}%"><i style="width:${c.exp}%"></i></div><div class="small muted num">EXP ${c.exp}%</div></div></div>`).join('')}</div></section>
+    <div class="grid g2">
+      <section class="panel"><div class="panel-head"><h2>最近交易</h2><button class="link" style="border:0;background:none;cursor:pointer" data-mtab="trade">全部</button></div>${ME.trades.slice(0, 3).map(tradeRow).join('')}</section>
+      <section class="panel"><div class="panel-head"><h2>GM 回覆</h2><button class="link" style="border:0;background:none;cursor:pointer" data-mtab="gm">全部</button></div>${ME.tickets.map((t, i) => `<button class="list-row" data-mtab="gm" data-tk="${i}"><div class="grow"><div class="title">${t.t}</div><div class="small muted">${t.id} · ${t.up}</div></div><span class="tag ${t.st === '處理中' ? 'warn' : 'ok'}">${t.st}</span></button>`).join('')}</section>
+    </div>`;
+  if (st.tab === 'trade') {
+    const f = st.tfilter, kinds = ['全部', '賣出', '買入', '上架中'];
+    const list = ME.trades.filter(t => f === '全部' || t.kind === f);
+    const sold = ME.trades.filter(t => t.kind === '賣出' && t.st === '完成').reduce((a, t) => a + t.price, 0);
+    return `
+    <div class="grid g3">
+      <div class="panel panel-body stat"><b>${money(sold)}</b><span>本週賣出總額</span></div>
+      <div class="panel panel-body stat"><b>${ME.trades.filter(t => t.kind === '上架中').length} 件</b><span>上架中</span></div>
+      <div class="panel panel-body stat"><b style="color:var(--warn)">1 件</b><span>24 小時內到期</span></div>
+    </div>
+    <section class="panel">
+      <div class="panel-head"><div class="chips">${kinds.map(k => `<button class="chip" aria-pressed="${k === f}" data-tf="${k}">${k}</button>`).join('')}</div><a class="link" href="#auction">去拍賣場查價</a></div>
+      <div class="tbl-wrap"><table class="cards"><thead><tr><th>道具</th><th>類型</th><th class="r">金額</th><th>對象</th><th>時間</th><th>狀態</th></tr></thead><tbody>
+      ${list.map(t => `<tr><td class="wide"><b>${t.item}</b><div class="small muted num">${t.id}</div></td><td>${t.kind}</td><td class="r price">${money(t.price)}</td><td class="hide-sm">${t.to}</td><td class="hide-sm date">${t.time}</td><td>${tradeTag(t.st)}</td></tr>`).join('')}
+      </tbody></table></div>${list.length ? '' : '<div class="empty">沒有這類交易紀錄。</div>'}
+    </section>
+    <div class="box small muted">交易有問題（沒收到道具或金幣）？到「私訊 GM」附上交易編號，客服會優先處理。</div>`;
+  }
+  if (st.tab === 'gm') {
+    const t = ME.tickets[st.ticket] || ME.tickets[0];
+    return `<div class="split-gm">
+      <section class="panel"><div class="panel-head"><h2>問題單</h2><button class="btn sm" data-toast="示意稿：會開新問題單">${ic('plus')}新問題</button></div>
+        ${ME.tickets.map((x, i) => `<button class="list-row" data-tk="${i}" style="${x === t ? 'background:var(--accent-soft)' : ''}"><div class="grow"><div class="title">${x.t}</div><div class="small muted">${x.id} · ${x.up}</div></div><span class="tag ${x.st === '處理中' ? 'warn' : 'ok'}">${x.st}</span></button>`).join('')}</section>
+      <section class="panel"><div class="panel-head"><div><h2>${t.t}</h2><div class="small muted">${t.id}</div></div><span class="tag ${t.st === '處理中' ? 'warn' : 'ok'}">${t.st}</span></div>
+        <div class="panel-body stack">${t.msgs.map(([w, m]) => `<div class="ticket-msg ${w === 'me' ? 'me' : ''}"><div class="small muted">${w === 'me' ? '我' : 'GM 小喵'}</div>${esc(m)}</div>`).join('')}</div>
+        ${t.st === '處理中' ? `<form id="ticketForm" class="panel-body row" style="border-top:1px solid var(--line)"><input class="input" id="tkText" style="flex:1 1 180px" placeholder="補充說明…" aria-label="回覆內容"><button class="btn primary" type="submit">送出</button></form>` : '<div class="panel-body small muted" style="border-top:1px solid var(--line)">此問題已解決。若還有狀況，請開新問題單。</div>'}
+      </section></div>`;
+  }
+  if (st.tab === 'guild') {
+    const g = GUILDS[0];
+    return `<section class="panel"><div class="panel-head"><div class="item"><div class="ico" style="background:var(--accent-soft);color:var(--accent-strong)">${ic('shield')}</div><div><h2>${g.n}</h2><div class="small muted">Lv.${g.lv} · ${g.mem}/${g.max} 人 · 排名第 ${g.rank}</div></div></div><span class="tag accent">會長</span></div>
+      <div class="panel-body grid g2"><div class="stack"><div class="f-label">公會公告</div><p>${g.desc}</p><div class="box"><div class="row between"><b>本週公會王</b><span class="num">12/17 21:00</span></div><div class="small muted">已報名 18 / 24 人</div></div></div>
+      <div class="stack"><div class="f-label">本週貢獻前五</div>${PLAYERS.slice(0, 5).map((p, i) => `<div class="row between"><div class="item">${avatar(p.n, { size: 28 })}<span>${p.n}</span></div><span class="num">${fmtN(8200 - i * 1130)}</span></div>`).join('')}</div></div></section>`;
+  }
+  return `<section class="panel"><div class="panel-head"><h2>帳號安全</h2></div><div class="panel-body stack" style="gap:16px">
+    <div class="row between"><div><b>密碼</b><div class="small muted">上次變更：2026-09-02</div></div><button class="btn sm" data-toast="示意稿：開啟變更密碼">變更</button></div>
+    <div class="row between"><div><b>綁定 Discord</b><div class="small muted">已綁定 orangemeow</div></div><span class="tag ok">已綁定</span></div>
+    <div class="row between"><div><b>Email</b><div class="small muted">m***@example.com</div></div><button class="btn sm" data-toast="示意稿：開啟變更 Email">變更</button></div>
+    <div class="row between"><div><b>登入紀錄</b><div class="small muted">最近一次：今天 09:12 · 台北</div></div><button class="btn sm" data-toast="示意稿：顯示登入紀錄">查看</button></div>
+  </div></section>`;
+}
+const tradeTag = s => `<span class="tag ${s === '完成' ? 'ok' : s === '即將到期' ? 'warn' : s === '流標退回' ? 'bad' : 'accent'}">${s}</span>`;
+const tradeRow = t => `<div class="list-row"><div class="grow"><div class="title">${t.item}</div><div class="small muted">${t.kind} · ${t.time}</div></div><span class="price">${money(t.price)}</span>${tradeTag(t.st)}</div>`;
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-demo-login]')) { S.loggedIn = true; render(); return; }
+  if (e.target.closest('[data-logout]')) { S.loggedIn = false; S.member = null; toast('已登出'); location.hash = 'home'; return; }
+  if (e.target.closest('[data-sign]')) { S.signed = true; ME.points += 100; render(); toast('簽到成功，獲得 100 點'); return; }
+  const tf = e.target.closest('[data-tf]'); if (tf) { S.member.tfilter = tf.dataset.tf; render(); return; }
+  const tk = e.target.closest('[data-tk]');
+  const mt = e.target.closest('[data-mtab]');
+  if (mt) {
+    e.preventDefault();
+    if (!S.loggedIn) { location.hash = 'login'; return; }
+    S.member = S.member || { tab: 'overview', ticket: 0, tfilter: '全部' };
+    S.member.tab = mt.dataset.mtab; if (tk) S.member.ticket = +tk.dataset.tk;
+    if (location.hash !== '#member') location.hash = 'member'; else render();
+    return;
+  }
+  if (tk && S.member) { S.member.ticket = +tk.dataset.tk; render(); }
+});
+
+/* ---------- 路由 ---------- */
+let lastRoute = null;
+function render(keepFocus) {
+  const route = (location.hash || '#home').slice(1);
+  const r = own(V, route) ? route : 'home';
+  const active = document.activeElement, aid = active && active.id, pos = aid && active.selectionStart;
+  renderNav(r);
+  $('app').innerHTML = V[r]();
+  $('screenPick').value = r;
+  document.title = (SCREENS[r] || '首頁') + ' · 貓貓谷全站改版示意';
+  if (keepFocus && aid && $(aid)) { const el = $(aid); el.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
+  if (r !== lastRoute) { closeDrawer(); closeMobileNav(); if (lastRoute !== null) { scrollTo(0, 0); $('app').focus({ preventScroll: true }); } lastRoute = r; }
+}
+$('screenPick').innerHTML = Object.entries(SCREENS).map(([k, t]) => `<option value="${k}">${t}</option>`).join('');
+$('screenPick').onchange = e => { location.hash = e.target.value; };
+window.addEventListener('hashchange', () => render());
+render();
+</script>
+
+</body>
+</html>

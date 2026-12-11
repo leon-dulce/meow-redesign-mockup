@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>貓谷拍賣場改版示意</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: 頂部導覽 → 左側篩選欄 + 右側結果列表；點列表開右側詳情抽屜。手機改成卡片列表。 */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --line: #dfe3ea;
+  --fg: #1d2330;
+  --muted: #5f6878;
+  --accent: #e0832f;      /* 貓毛橘：唯一品牌色 */
+  --accent-soft: #fbeedf;
+  --accent-fg: #ffffff;
+  --rare: #3b74d9;  --epic: #8a4fd6;  --unique: #c99410;  --legend: #2f9e63;
+  --up: #2f9e63; --down: #d1453b;
+  --radius: 10px;
+  --f-display: "Huninn", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --f-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14171d; --surface: #1c2028; --surface-2: #242a34; --line: #2f3642;
+  --fg: #e8ebf0; --muted: #9aa3b2; --accent: #f0994a; --accent-soft: #3a2a1b; --accent-fg: #1b1206;
+  --rare: #6c9cf0; --epic: #b083f0; --unique: #e2b63c; --legend: #4fc487; --up: #4fc487; --down: #f07067;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #14171d; --surface: #1c2028; --surface-2: #242a34; --line: #2f3642;
+  --fg: #e8ebf0; --muted: #9aa3b2; --accent: #f0994a; --accent-soft: #3a2a1b; --accent-fg: #1b1206;
+  --rare: #6c9cf0; --epic: #b083f0; --unique: #e2b63c; --legend: #4fc487; --up: #4fc487; --down: #f07067;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.6; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.mock-flag { background: var(--fg); color: var(--bg); font-size: 13px; }
+.mock-flag .wrap { padding-block: 6px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+
+header.top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+header.top .wrap { display: flex; align-items: center; gap: 24px; min-height: 60px; }
+.logo { font-family: var(--f-display); font-size: 20px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.logo svg { width: 28px; height: 28px; }
+nav.main { display: flex; gap: 4px; overflow-x: auto; flex: 1; min-width: 0; scrollbar-width: none; }
+nav.main a { padding: 8px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; white-space: nowrap; font-weight: 500; }
+nav.main a:hover { background: var(--surface-2); color: var(--fg); }
+nav.main a[aria-current] { color: var(--fg); background: var(--accent-soft); }
+.theme-btn { border: 1px solid var(--line); background: none; border-radius: 8px; width: 38px; height: 38px; cursor: pointer; display: grid; place-items: center; flex: none; }
+.theme-btn svg { width: 18px; height: 18px; }
+
+.page-head { padding-block: 28px 18px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+.page-head h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(26px, 4vw, 34px); margin: 0; line-height: 1.2; }
+.page-head p { margin: 4px 0 0; color: var(--muted); }
+.stats { display: flex; gap: 28px; flex-wrap: wrap; }
+.stat b { display: block; font-family: var(--f-num); font-size: 20px; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--muted); }
+
+.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; padding-bottom: 48px; }
+aside.filters { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 20px; align-self: start; position: sticky; top: calc(76px + env(safe-area-inset-top, 0px)); }
+.f-group { display: flex; flex-direction: column; gap: 8px; }
+.f-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+.search { position: relative; }
+.search svg { position: absolute; left: 10px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; color: var(--muted); }
+.search input { width: 100%; padding: 9px 10px 9px 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 14px; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 500; }
+.range { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
+.range input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); min-width: 0; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+.check input { accent-color: var(--accent); width: 16px; height: 16px; }
+.reset { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; text-align: left; font-weight: 500; }
+
+.results { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+.res-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.res-bar .count { color: var(--muted); font-size: 14px; }
+.res-bar .count b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.res-bar select { width: auto; }
+
+table { width: 100%; border-collapse: collapse; }
+thead th { text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); padding: 10px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th.num, td.num { text-align: right; }
+tbody tr { cursor: pointer; }
+tbody tr + tr td { border-top: 1px solid var(--line); }
+tbody tr:hover td { background: var(--surface-2); }
+tbody tr.sel td { background: var(--accent-soft); }
+td { padding: 12px 16px; vertical-align: middle; }
+.item { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ico { width: 40px; height: 40px; flex: none; border-radius: 8px; background: var(--surface-2); display: grid; place-items: center; border: 1px solid var(--line); position: relative; }
+.ico svg { width: 22px; height: 22px; }
+.ico .star { position: absolute; right: -4px; bottom: -4px; font-size: 10px; font-family: var(--f-num); background: var(--fg); color: var(--bg); border-radius: 4px; padding: 0 4px; line-height: 16px; }
+.iname { font-weight: 700; line-height: 1.3; }
+.imeta { font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tier { font-size: 12px; font-weight: 700; padding: 0 6px; border-radius: 4px; border: 1px solid currentColor; line-height: 18px; }
+.t-rare { color: var(--rare); } .t-epic { color: var(--epic); } .t-unique { color: var(--unique); } .t-legend { color: var(--legend); }
+.price { font-family: var(--f-num); font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+.unit { font-size: 13px; color: var(--muted); font-family: var(--f-num); white-space: nowrap; }
+.trend { font-size: 12px; font-family: var(--f-num); }
+.trend.up { color: var(--up); } .trend.down { color: var(--down); }
+.ends { white-space: nowrap; font-size: 14px; }
+.ends.soon { color: var(--down); font-weight: 700; }
+.empty { padding: 48px 16px; text-align: center; color: var(--muted); }
+
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(400px, 100%); background: var(--surface); border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgb(0 0 0 / .12); z-index: 20; transform: translateX(100%); transition: transform .22s ease; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.drawer.open { transform: none; }
+.d-head { display: flex; gap: 12px; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.d-head .ico { width: 52px; height: 52px; }
+.d-head h2 { font-size: 18px; margin: 0; line-height: 1.3; }
+.close { margin-left: auto; border: 0; background: var(--surface-2); width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 18px; flex: none; }
+.d-body { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; }
+.d-price { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.d-price div { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; }
+.d-price span { font-size: 12px; color: var(--muted); display: block; }
+.d-price b { font-family: var(--f-num); font-size: 17px; font-variant-numeric: tabular-nums; }
+.stat-list { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 14px; }
+.stat-list dt { color: var(--muted); }
+.stat-list dd { margin: 0; text-align: right; font-family: var(--f-num); }
+.pot { color: var(--unique); }
+.d-sec h3 { font-size: 13px; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+.spark { width: 100%; height: 90px; display: block; }
+.d-note { font-size: 13px; color: var(--muted); background: var(--surface-2); border-radius: 8px; padding: 10px 12px; }
+.scrim { position: fixed; inset: 0; background: rgb(0 0 0 / .3); z-index: 15; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  aside.filters { position: static; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; }
+  tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 16px; }
+  tbody tr + tr { border-top: 1px solid var(--line); }
+  tbody tr + tr td { border-top: 0; }
+  td { padding: 0; background: none !important; }
+  tbody tr.sel { background: var(--accent-soft); }
+  td.c-item { grid-column: 1 / -1; }
+  td.c-qty { display: none; }
+  td.c-ends { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .drawer, .scrim { transition: none; } }
+</style>
+
+<div class="mock-flag"><div class="wrap"><span>改版示意稿，非官方網站。道具與價格都是示例資料。</span><span>請試試：篩選分類、排序、點一列看詳情、切換深色模式</span></div></div>
+
+<header class="top"><div class="wrap">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 27V9l6 5h8l6-5v18z" fill="var(--accent)"/><circle cx="12.5" cy="19" r="1.6" fill="var(--surface)"/><circle cx="19.5" cy="19" r="1.6" fill="var(--surface)"/></svg>貓貓谷</div>
+  <nav class="main" aria-label="主選單">
+    <a href="#">首頁</a><a href="#">遊戲資訊</a><a href="#">下載</a><a href="#" aria-current="page">拍賣場</a><a href="#">公會</a><a href="#">排行榜</a><a href="#">攻略百科</a>
+  </nav>
+  <button class="theme-btn" id="themeBtn" aria-label="切換深淺色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div></header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div><h1>拍賣場</h1><p>即時查詢遊戲內上架道具與成交紀錄，買賣請在遊戲內進行。</p></div>
+    <div class="stats">
+      <div class="stat"><b id="sOnline">1,284</b><span>上架中</span></div>
+      <div class="stat"><b>326</b><span>今日成交</span></div>
+      <div class="stat"><b>3 分鐘前</b><span>資料更新</span></div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="filters" aria-label="篩選">
+      <div class="f-group">
+        <label class="f-label" for="q">道具名稱</label>
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="例如：手套、卷軸"></div>
+      </div>
+      <div class="f-group">
+        <span class="f-label">分類</span>
+        <div class="cats" id="cats"></div>
+      </div>
+      <div class="f-group">
+        <span class="f-label">單價（萬金幣）</span>
+        <div class="range"><input id="pmin" type="number" min="0" placeholder="最低" aria-label="最低單價"><span>–</span><input id="pmax" type="number" min="0" placeholder="最高" aria-label="最高單價"></div>
+      </div>
+      <div class="f-group">
+        <label class="f-label" for="tier">潛能等級</label>
+        <select id="tier"><option value="">不限</option><option value="rare">稀有以上</option><option value="epic">罕見以上</option><option value="unique">傳說以上</option><option value="legend">傳奇</option></select>
+      </div>
+      <label class="check"><input id="soon" type="checkbox"> 只看 1 小時內結束</label>
+      <button class="reset" id="reset">清除所有條件</button>
+    </aside>
+
+    <section class="results" aria-label="搜尋結果">
+      <div class="res-bar">
+        <span class="count">找到 <b id="cnt">0</b> 件道具</span>
+        <label>排序 <select id="sort" aria-label="排序方式"><option value="ends">即將結束</option><option value="unitAsc">單價低到高</option><option value="unitDesc">單價高到低</option><option value="new">最新上架</option></select></label>
+      </div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>道具</th><th class="num">數量</th><th class="num">單價</th><th class="num">總價</th><th class="num">結束</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      </div>
+      <div class="empty" id="empty" hidden>沒有符合條件的道具。試著放寬單價範圍，或清除分類。</div>
+    </section>
+  </div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="道具詳情" aria-hidden="true">
+  <div class="d-head"><div class="ico" id="dIco"></div><div><h2 id="dName"></h2><div class="imeta" id="dMeta"></div></div><button class="close" id="dClose" aria-label="關閉">×</button></div>
+  <div class="d-body" id="dBody"></div>
+</aside>
+
+<script>
+const ICONS = {
+  武器: '<path d="M5 19 17 7l2-4-4 2L3 17zM4 15l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  防具: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z" stroke="currentColor" stroke-width="2" fill="none"/>',
+  飾品: '<circle cx="12" cy="14" r="6" stroke="currentColor" stroke-width="2" fill="none"/><path d="m9 3 3 5 3-5" stroke="currentColor" stroke-width="2" fill="none"/>',
+  卷軸: '<path d="M7 4h11v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2h12M7 4a2 2 0 0 0-2 2v10" stroke="currentColor" stroke-width="2" fill="none"/>',
+  消耗: '<path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3" stroke="currentColor" stroke-width="2" fill="none"/>',
+  其他: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" stroke="currentColor" stroke-width="2" fill="none"/>'
+};
+const TIER = { rare: ['稀有', 1], epic: ['罕見', 2], unique: ['傳說', 3], legend: ['傳奇', 4] };
+// 示例資料：unit 單位為金幣
+const DATA = [
+  { n: '黑曜長劍', c: '武器', lv: 140, star: 17, tier: 'unique', qty: 1, unit: 1_850_000_000, mins: 42, trend: -4, st: { 攻擊力: '+182', 力量: '+48', 敏捷: '+40' }, pot: ['攻擊力 +12%', '攻擊力 +9%', 'BOSS 傷害 +30%'] },
+  { n: '貓爪拳套', c: '防具', lv: 150, star: 15, tier: 'epic', qty: 1, unit: 420_000_000, mins: 310, trend: 6, st: { 攻擊力: '+22', 力量: '+15' }, pot: ['攻擊力 +6%', '力量 +9%'] },
+  { n: '星光耳環', c: '飾品', lv: 130, star: 12, tier: 'unique', qty: 1, unit: 960_000_000, mins: 25, trend: 2, st: { 全屬性: '+12', 攻擊力: '+5' }, pot: ['全屬性 +9%', '全屬性 +6%', '力量 +9%'] },
+  { n: '咕咕鐘護符', c: '飾品', lv: 120, star: 10, tier: 'rare', qty: 1, unit: 38_000_000, mins: 1180, trend: 0, st: { 全屬性: '+8' }, pot: ['敏捷 +4%'] },
+  { n: '強化卷軸 · 攻擊 70%', c: '卷軸', qty: 24, unit: 1_200_000, mins: 95, trend: -8 },
+  { n: '潛能方塊（紅）', c: '消耗', qty: 150, unit: 3_450_000, mins: 18, trend: 3 },
+  { n: '高級回復藥水', c: '消耗', qty: 2000, unit: 1_800, mins: 640, trend: 0 },
+  { n: '霜雪法杖', c: '武器', lv: 150, star: 18, tier: 'legend', qty: 1, unit: 6_200_000_000, mins: 210, trend: 11, st: { 魔法攻擊: '+245', 智力: '+60', 幸運: '+50' }, pot: ['魔法攻擊 +13%', '魔法攻擊 +10%', '無視防禦 +40%'] },
+  { n: '旅人披風', c: '防具', lv: 100, star: 8, tier: 'rare', qty: 1, unit: 12_500_000, mins: 52, trend: -2, st: { 全屬性: '+6', 防禦: '+80' }, pot: ['力量 +6%'] },
+  { n: '寵物飼料', c: '其他', qty: 500, unit: 9_000, mins: 1420, trend: 0 },
+  { n: '星力保護券', c: '其他', qty: 3, unit: 210_000_000, mins: 33, trend: 15 },
+  { n: '鏡湖腰帶', c: '防具', lv: 140, star: 15, tier: 'epic', qty: 1, unit: 270_000_000, mins: 880, trend: -5, st: { 力量: '+30', 攻擊力: '+3' }, pot: ['力量 +9%', '力量 +6%'] }
+].map((d, i) => ({ ...d, id: i, total: d.unit * d.qty, listed: 2000 - i * 37 }));
+
+// 台灣玩家習慣的萬／億單位
+function fmt(v) {
+  if (v >= 1e8) return (v / 1e8).toFixed(v >= 1e9 ? 1 : 2).replace(/\.?0+$/, '') + ' 億';
+  if (v >= 1e4) return (v / 1e4).toFixed(v >= 1e6 ? 0 : 1).replace(/\.0$/, '') + ' 萬';
+  return v.toLocaleString('zh-TW');
+}
+function ends(m) { return m < 60 ? m + ' 分' : m < 1440 ? Math.floor(m / 60) + ' 時 ' + (m % 60) + ' 分' : '1 天以上'; }
+const $ = id => document.getElementById(id);
+const state = { cat: '全部', q: '', pmin: '', pmax: '', tier: '', soon: false, sort: 'ends', sel: null };
+
+$('cats').innerHTML = ['全部', ...Object.keys(ICONS)].map(c => `<button class="chip" data-c="${c}" aria-pressed="${c === '全部'}">${c}</button>`).join('');
+$('cats').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.cat = b.dataset.c; render(); });
+
+function icon(d) { return `<svg viewBox="0 0 24 24" class="${d.tier ? 't-' + d.tier : ''}" style="${d.tier ? '' : 'color:var(--muted)'}">${ICONS[d.c]}</svg>${d.star ? `<span class="star">★${d.star}</span>` : ''}`; }
+function meta(d) {
+  const p = [d.c]; if (d.lv) p.push('Lv.' + d.lv);
+  return p.map(x => `<span>${x}</span>`).join('<span aria-hidden="true">·</span>') + (d.tier ? `<span class="tier t-${d.tier}">${TIER[d.tier][0]}</span>` : '');
+}
+function trend(t) { return t ? `<span class="trend ${t > 0 ? 'up' : 'down'}">${t > 0 ? '▲' : '▼'}${Math.abs(t)}%</span>` : '<span class="trend" style="color:var(--muted)">持平</span>'; }
+
+function render() {
+  document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === state.cat));
+  const min = state.pmin === '' ? 0 : +state.pmin * 1e4, max = state.pmax === '' ? Infinity : +state.pmax * 1e4;
+  const tierMin = state.tier ? TIER[state.tier][1] : 0;
+  let list = DATA.filter(d => (state.cat === '全部' || d.c === state.cat) && d.n.includes(state.q.trim()) && d.unit >= min && d.unit <= max
+    && (!tierMin || (d.tier && TIER[d.tier][1] >= tierMin)) && (!state.soon || d.mins < 60));
+  const s = { ends: (a, b) => a.mins - b.mins, unitAsc: (a, b) => a.unit - b.unit, unitDesc: (a, b) => b.unit - a.unit, new: (a, b) => b.listed - a.listed }[state.sort];
+  list.sort(s);
+  $('cnt').textContent = list.length;
+  $('empty').hidden = list.length > 0;
+  $('rows').innerHTML = list.map(d => `<tr data-id="${d.id}" class="${state.sel === d.id ? 'sel' : ''}" tabindex="0">
+    <td class="c-item"><div class="item"><div class="ico">${icon(d)}</div><div style="min-width:0"><div class="iname">${d.n}</div><div class="imeta">${meta(d)}</div></div></div></td>
+    <td class="num c-qty">${d.qty.toLocaleString('zh-TW')}</td>
+    <td class="num"><div class="price" title="${d.unit.toLocaleString('zh-TW')} 金幣">${fmt(d.unit)}</div>${trend(d.trend)}</td>
+    <td class="num"><div class="unit" title="${d.total.toLocaleString('zh-TW')} 金幣">${d.qty > 1 ? '共 ' + fmt(d.total) : ''}</div></td>
+    <td class="num c-ends"><span class="ends ${d.mins < 60 ? 'soon' : ''}">${ends(d.mins)}</span></td></tr>`).join('');
+}
+
+function spark(d) {
+  const pts = Array.from({ length: 14 }, (_, i) => 1 + Math.sin(i * 1.3 + d.id) * 0.06 + (i / 13) * d.trend / 100);
+  const lo = Math.min(...pts), hi = Math.max(...pts), W = 340, H = 80, pad = 6;
+  const xy = pts.map((p, i) => [pad + i * (W - 2 * pad) / 13, H - pad - (p - lo) / (hi - lo || 1) * (H - 2 * pad)]);
+  const line = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const last = xy[xy.length - 1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H + 10}" role="img" aria-label="近 14 天成交單價走勢">
+    <path d="${line} L${last[0]} ${H} L${pad} ${H} Z" fill="var(--accent-soft)"/>
+    <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="4" fill="var(--accent)"/>
+    <text x="${pad}" y="${H + 10}" font-size="11" fill="var(--muted)">14 天前</text>
+    <text x="${W - pad}" y="${H + 10}" font-size="11" fill="var(--muted)" text-anchor="end">今天</text></svg>`;
+}
+
+function open(id) {
+  const d = DATA[id]; state.sel = id; render();
+  $('dIco').innerHTML = icon(d); $('dName').textContent = d.n; $('dMeta').innerHTML = meta(d);
+  const stats = d.st ? `<div class="d-sec"><h3>能力（依上架當下紀錄）</h3><dl class="stat-list">${Object.entries(d.st).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}${d.star ? `<dt>星力</dt><dd>★ ${d.star}</dd>` : ''}${(d.pot || []).map((p, i) => `<dt>${i ? '' : '潛能'}</dt><dd class="pot">${p}</dd>`).join('')}</dl></div>` : '';
+  $('dBody').innerHTML = `<div class="d-price"><div><span>單價</span><b>${fmt(d.unit)}</b></div><div><span>${d.qty > 1 ? '總價（' + d.qty.toLocaleString('zh-TW') + ' 個）' : '剩餘時間'}</span><b>${d.qty > 1 ? fmt(d.total) : ends(d.mins)}</b></div></div>
+    ${stats}
+    <div class="d-sec"><h3>近 14 天成交單價 ${trend(d.trend)}</h3>${spark(d)}</div>
+    <div class="d-note">網頁版僅供查詢。要購買請在遊戲內打開拍賣場，搜尋「${d.n}」。</div>`;
+  $('drawer').classList.add('open'); $('scrim').classList.add('open'); $('drawer').setAttribute('aria-hidden', 'false'); $('dClose').focus();
+}
+function close() { $('drawer').classList.remove('open'); $('scrim').classList.remove('open'); $('drawer').setAttribute('aria-hidden', 'true'); state.sel = null; render(); }
+
+$('rows').addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) open(+tr.dataset.id); });
+$('rows').addEventListener('keydown', e => { if (e.key === 'Enter') { const tr = e.target.closest('tr'); if (tr) open(+tr.dataset.id); } });
+$('dClose').onclick = close; $('scrim').onclick = close;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+$('q').oninput = e => { state.q = e.target.value; render(); };
+$('pmin').oninput = e => { state.pmin = e.target.value; render(); };
+$('pmax').oninput = e => { state.pmax = e.target.value; render(); };
+$('tier').onchange = e => { state.tier = e.target.value; render(); };
+$('soon').onchange = e => { state.soon = e.target.checked; render(); };
+$('sort').onchange = e => { state.sort = e.target.value; render(); };
+$('reset').onclick = () => { Object.assign(state, { cat: '全部', q: '', pmin: '', pmax: '', tier: '', soon: false }); ['q', 'pmin', 'pmax'].forEach(i => $(i).value = ''); $('tier').value = ''; $('soon').checked = false; render(); };
+$('themeBtn').onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+};
+render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>貓貓谷官網體檢</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: 單欄閱讀稿，約 70 字寬；證據用表格，建議用清單，最後附可複製的 CLAUDE.md 片段。 */
+:root {
+  --bg: #f7f7f5; --surface: #ffffff; --surface-2: #efefeb; --line: #deded8;
+  --fg: #1f2329; --muted: #626872; --accent: #c9671d; --accent-soft: #f8eadc;
+  --bad: #c0392b; --good: #2e8b57;
+  --f-display: "Huninn", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --f-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #16181b; --surface: #1e2125; --surface-2: #272a2f; --line: #33373d;
+  --fg: #e7e8ea; --muted: #9ba1aa; --accent: #ee9a52; --accent-soft: #3a2817; --bad: #ef7466; --good: #5cc48a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #16181b; --surface: #1e2125; --surface-2: #272a2f; --line: #33373d;
+  --fg: #e7e8ea; --muted: #9ba1aa; --accent: #ee9a52; --accent-soft: #3a2817; --bad: #ef7466; --good: #5cc48a; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.75; }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 48px 72px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 400; line-height: 1.3; text-wrap: balance; }
+h1 { font-size: clamp(30px, 5vw, 40px); margin: 0 0 8px; }
+h2 { font-size: 24px; margin: 56px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 19px; margin: 28px 0 6px; }
+p { margin: 0 0 14px; }
+.sub { color: var(--muted); margin-bottom: 28px; }
+.lede { font-size: 18px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 8px 8px 0; }
+a { color: var(--accent); }
+code { font-family: var(--f-mono); font-size: .86em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.qa { display: grid; gap: 12px; margin-top: 20px; }
+.qa div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; }
+.qa b { display: block; font-size: 14px; color: var(--muted); font-weight: 500; }
+.qa strong { font-size: 18px; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 10px 14px; vertical-align: top; }
+th { font-size: 13px; color: var(--muted); font-weight: 700; letter-spacing: .04em; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tr + tr td { border-top: 1px solid var(--line); }
+td.n { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bad { color: var(--bad); } .good { color: var(--good); }
+blockquote { margin: 12px 0; padding: 10px 14px; background: var(--surface-2); border-radius: 6px; font-family: var(--f-mono); font-size: 13.5px; overflow-wrap: anywhere; }
+.cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; background: var(--accent-soft); border-radius: 10px; padding: 18px 20px; margin: 20px 0; }
+.cta p { margin: 0; flex: 1 1 260px; }
+.btn { display: inline-block; background: var(--accent); color: var(--surface); text-decoration: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; white-space: nowrap; }
+.skills { display: grid; gap: 14px; margin-top: 16px; }
+.skill { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+.skill h3 { margin: 0 0 4px; font-family: var(--f-mono); font-size: 16px; }
+.skill .tag { font-family: var(--f-body); font-size: 12px; font-weight: 700; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0 6px; margin-left: 6px; vertical-align: 2px; }
+.skill p { margin: 0; color: var(--muted); font-size: 15px; }
+.skill p + p { margin-top: 6px; color: var(--fg); }
+ol.steps { padding-left: 1.4em; display: grid; gap: 10px; }
+ol.steps li::marker { font-family: var(--f-mono); color: var(--accent); }
+ul { padding-left: 1.2em; }
+li { margin-bottom: 6px; }
+.copybox { position: relative; margin-top: 12px; }
+.copybox pre { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; overflow-x: auto; font-family: var(--f-mono); font-size: 13.5px; line-height: 1.7; margin: 0; white-space: pre; }
+.copybtn { position: absolute; top: 10px; right: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); border-radius: 6px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+.note { font-size: 14px; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+  <h1>貓貓谷官網體檢</h1>
+  <p class="sub">檢查範圍：meowms.net 首頁、登入頁、拍賣場（/auction/）的公開原始碼。2026-12-11。登入後的頁面沒有檢查到。</p>
+
+  <p class="lede">官網用的技術不舊，功能也做了很多。看起來亂，是因為每次改版都在舊樣式上再疊一層，沒有統一的設計規範。解法不是換語言，是先定一份設計規範，再把樣式整理乾淨。</p>
+
+  <div class="qa">
+    <div><b>是不是 AI 做的？</b><strong>很像是 AI coding agent 做的</strong>，但看不出是 Claude、Codex 還是其他工具。</div>
+    <div><b>用 PHP 正常嗎？</b><strong>正常。</strong>遊戲官網要直接讀遊戲資料庫，用 PHP 很常見。頁面醜跟用什麼語言無關。</div>
+    <div><b>設計過時嗎？</b><strong>技術不過時，問題是風格不統一。</strong>同一個網站裡混著好幾套風格。</div>
+  </div>
+
+  <h2>為什麼說像 AI 做的</h2>
+  <p>原始碼裡的註解很像在寫工作紀錄，這是 coding agent 常見的寫法：</p>
+  <blockquote>&lt;!-- 2026-11-16：Meta Pixel 移到樣式表與字型之前，提早送出 PageView（內容未改） --&gt;</blockquote>
+  <blockquote>/* 視窗自己的預設色：在公開頁（沒有用戶中心的色彩變數）也能正常顯示；在用戶中心會被目前主題的顏色蓋過。 */</blockquote>
+  <p>另外，每次改版都另外開一個以日期命名的資料夾，舊的保留不動：<code>home-redesign-20261006</code>、<code>meow-polish-20261029</code>、<code>auth-refresh-20261025</code>、<code>registration-redesign-20261111</code>、<code>home-kv4-20261201</code>。CSS 的 class 也一層疊一層，例如 <code>.dashboard-refresh.dash2.dash3.dash3-mini</code>。</p>
+  <p>用 AI 寫網站沒有問題。問題是每次只叫它「美化這一頁」，它就只會在舊的東西上再加一層。</p>
+
+  <h2>量出來的數字</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>項目</th><th>現況</th><th>代表什麼</th></tr></thead>
+    <tbody>
+      <tr><td>首頁 CSS 檔數</td><td class="n bad">約 36 支</td><td>樣式散在各次改版的資料夾裡，沒人知道哪一支在管哪裡</td></tr>
+      <tr><td>首頁 <code>!important</code></td><td class="n bad">409 個</td><td>樣式一直在互相蓋過去，改一處容易壞另一處</td></tr>
+      <tr><td>首頁 inline <code>style=</code></td><td class="n bad">77 處</td><td>樣式寫死在 HTML 裡，不受主題控制</td></tr>
+      <tr><td>圖示</td><td class="bad">三套混用</td><td>Font Awesome 6.0.0（2022 年版）、emoji（💬📥🎮）、✦◦ 符號</td></tr>
+      <tr><td>圓角</td><td class="bad">3px 到 16px</td><td>拍賣場 3px，會員中心 10–16px，看起來像不同網站</td></tr>
+      <tr><td>深淺色、webp、手機 viewport、JSON-LD</td><td class="good">有做</td><td>基本功是到位的</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>拍賣場具體問題</h2>
+  <ul>
+    <li><strong>風格跟官網不一致。</strong>拍賣場刻意仿遊戲內介面（灰色漸層、3px 小圓角），官網其他頁是淡色大圓角卡片，點進去像換了一個網站。</li>
+    <li><strong>價格不好讀。</strong>遊戲裡價格動輒幾億，網頁應該用玩家習慣的「萬／億」顯示，完整數字放在滑鼠提示裡。</li>
+    <li><strong>資訊層級不清楚。</strong>名稱、星力、潛能等級、單價、總價、剩餘時間應該一眼分得出主次。快結束的要特別標出來。</li>
+    <li><strong>篩選太少。</strong>頁面自己寫了「星力、潛能等能力篩選尚未提供」。這些正是玩家最想篩的條件。</li>
+    <li><strong>載入前畫面是空的。</strong>資料還沒回來時只顯示「正在連線拍賣場」，應該先顯示骨架或上一次快取的資料。</li>
+  </ul>
+
+  <div class="cta">
+    <p>照上面幾點做了一頁改版示意：一致的色彩與圓角、左側篩選、萬／億價格、潛能等級標籤、點一列開詳情與 14 天價格走勢，支援深淺色和手機版。資料都是示例。</p>
+    <a class="btn" href="index.html#auction" >看全站改版示意</a>
+  </div>
+
+  <h2>推薦的 skill</h2>
+  <p>以下是給 Claude Code 用的 skill。裝上後，AI 做網頁時會照比較好的設計流程做事。</p>
+  <div class="skills">
+    <div class="skill">
+      <h3>impeccable<span class="tag">最推薦</span></h3>
+      <p>專門做前端設計、改版、評審、audit 和潤飾，也能產出 DESIGN.md 設計規範。</p>
+      <p>建議用法：先叫它 audit 全站並列出問題，再請它寫一份 DESIGN.md，之後每頁改版都照這份來。</p>
+    </div>
+    <div class="skill">
+      <h3>frontend-design</h3>
+      <p>Anthropic 官方 skill，放在 GitHub 的 anthropics/skills。目的是讓 AI 不要做出千篇一律的「AI 風」頁面，要先決定字體、配色、版面再動手。</p>
+    </div>
+    <div class="skill">
+      <h3>webapp-testing</h3>
+      <p>Anthropic 官方 skill（同一個 repo），用 Playwright 開瀏覽器測試網頁。</p>
+      <p>用途：AI 改完後自己截圖檢查桌機、手機、深色模式，不要只看程式碼就說做完了。</p>
+    </div>
+    <div class="skill">
+      <h3>Claude in Chrome／Playwright MCP</h3>
+      <p>讓 AI 直接操作瀏覽器、看畫面、讀 console 錯誤，跟上一個搭配使用。</p>
+    </div>
+  </div>
+  <p class="note">frontend-design 和 webapp-testing 的名稱是憑印象寫的，安裝前請到 anthropics/skills 確認一下。</p>
+
+  <h2>建議的改版順序</h2>
+  <ol class="steps">
+    <li><strong>定設計規範。</strong>寫一份 <code>DESIGN.md</code>：一個品牌色、一組中性色、字級、圓角（例如只用 6／10px）、間距、圖示用哪一套。</li>
+    <li><strong>寫進 CLAUDE.md。</strong>要求 AI 每次改前端都先讀 DESIGN.md，不准再開新的「改版資料夾」。下面有可直接貼的片段。</li>
+    <li><strong>整理 CSS。</strong>把 36 支 CSS 合併成「設計變數＋元件＋頁面」三層，逐步清掉 <code>!important</code> 和 inline style。</li>
+    <li><strong>統一圖示。</strong>選一套（例如 Lucide 或新版 Font Awesome），emoji 不再當圖示用。</li>
+    <li><strong>決定拍賣場的風格。</strong>要嘛全站都走遊戲風，要嘛拍賣場也跟官網一致，不要混。</li>
+    <li><strong>改完要截圖驗收。</strong>每次改版都看桌機、手機、深色模式三種畫面。</li>
+  </ol>
+
+  <h2>可以直接貼進 CLAUDE.md 的片段</h2>
+  <div class="copybox">
+    <button class="copybtn" id="copyBtn">複製</button>
+<pre id="snippet">## 前端規則
+- 改任何頁面前，先讀 DESIGN.md，顏色、字級、圓角、間距只能用裡面定義的 CSS 變數。
+- 不要新增「日期命名的改版資料夾」（例如 xxx-redesign-2026xxxx）。直接修改既有元件的樣式。
+- 禁止新增 !important 與 inline style；看到舊的就順手移除。
+- 圖示只用 Lucide，不要用 emoji 當圖示。
+- 價格一律用「萬／億」格式顯示，完整數字放在 title 提示。
+- 改完要用瀏覽器截圖檢查：桌機、手機 (390px)、深色模式。沒截圖不算完成。</pre>
+  </div>
+</div>
+
+<script>
+document.getElementById('copyBtn').addEventListener('click', async e => {
+  const t = document.getElementById('snippet').textContent;
+  try { await navigator.clipboard.writeText(t); e.target.textContent = '已複製'; }
+  catch { const r = document.createRange(); r.selectNodeContents(document.getElementById('snippet')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); e.target.textContent = '已選取，請按 Ctrl+C'; }
+  setTimeout(() => e.target.textContent = '複製', 2000);
+});
+</script>
+
+</body>
+</html>
